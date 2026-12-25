@@ -1,0 +1,31 @@
+{
+  "name": "@system-design-patterns/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --conditions=development src/index.ts",
+    "build": "tsc --build",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@system-design-patterns/bulkhead": "*",
+    "@system-design-patterns/circuit-breaker": "*",
+    "@system-design-patterns/core": "*",
+    "@system-design-patterns/cqrs": "*",
+    "@system-design-patterns/load-balancer": "*",
+    "@system-design-patterns/pub-sub": "*",
+    "@system-design-patterns/rate-limiter": "*",
+    "@system-design-patterns/saga": "*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.25",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16"
+  }
+}

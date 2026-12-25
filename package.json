@@ -1,0 +1,45 @@
+{
+  "name": "system-design-patterns",
+  "description": "Interactive distributed systems simulator and visual lab for 7 core patterns",
+  "license": "MIT",
+  "homepage": "https://system-design-patterns.uid4oe.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/uid4oe/system-design-patterns.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "server",
+    "frontend",
+    "patterns/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:frontend\"",
+    "dev:server": "npm run dev --workspace=server",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "tsc --build && npm run build --workspace=frontend",
+    "build:packages": "tsc --build tsconfig.packages.json",
+    "build:static": "npm run build:static --workspace=frontend",
+    "build:server": "tsc --build",
+    "build:frontend": "npm run build --workspace=frontend",
+    "typecheck": "tsc --build && tsc -p tsconfig.test.json --noEmit && tsc -p frontend/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.30.1",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "patterns/circuit-breaker" },
+    { "path": "patterns/saga" },
+    { "path": "patterns/cqrs" },
+    { "path": "patterns/load-balancer" },
+    { "path": "patterns/pub-sub" },
+    { "path": "patterns/bulkhead" },
+    { "path": "patterns/rate-limiter" }
+  ]
+}

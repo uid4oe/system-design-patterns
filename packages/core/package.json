@@ -1,0 +1,23 @@
+{
+  "name": "@system-design-patterns/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "import": "./dist/index.js",
+      "default": "./src/index.ts"
+    },
+    "./node": {
+      "types": "./src/node-eval.ts",
+      "development": "./src/node-eval.ts",
+      "import": "./dist/node-eval.js",
+      "default": "./src/node-eval.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build"
+  }
+}

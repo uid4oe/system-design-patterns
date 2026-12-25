@@ -1,0 +1,33 @@
+{
+  "name": "@system-design-patterns/frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:static": "VITE_STANDALONE=true vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@system-design-patterns/bulkhead": "*",
+    "@system-design-patterns/circuit-breaker": "*",
+    "@system-design-patterns/core": "*",
+    "@system-design-patterns/cqrs": "*",
+    "@system-design-patterns/load-balancer": "*",
+    "@system-design-patterns/pub-sub": "*",
+    "@system-design-patterns/rate-limiter": "*",
+    "@system-design-patterns/saga": "*",
+    "@xyflow/react": "^12.12.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^6.4.6"
+  }
+}

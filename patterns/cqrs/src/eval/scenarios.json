@@ -1,0 +1,42 @@
+{
+  "name": "cqrs-eval",
+  "scenarios": [
+    {
+      "name": "balanced_load",
+      "config": { "requestCount": 30, "requestsPerSecond": 10, "seed": 1 },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.05, "comparator": "lt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "event_store_failure",
+      "config": {
+        "requestCount": 40,
+        "requestsPerSecond": 5,
+        "seed": 2,
+        "failureInjection": { "nodeFailures": { "event-store": 0.5 } }
+      },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.1, "comparator": "gt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "async_projection_staleness",
+      "config": {
+        "requestCount": 30,
+        "requestsPerSecond": 15,
+        "seed": 7,
+        "patternParams": {
+          "writeRatio": 0.5,
+          "projectionLagMs": 300,
+          "asyncProjection": true
+        }
+      },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.01, "comparator": "lt", "weight": 1 },
+        { "name": "stale_read_ratio", "threshold": 0.05, "comparator": "gt", "weight": 1 },
+        { "name": "projection_lag_ms", "threshold": 100, "comparator": "gt", "weight": 1 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+services:
+  server:
+    image: ghcr.io/uid4oe/system-design-patterns-server:latest
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      # Loopback-only prevents direct external rate-limit spoofing when TRUST_PROXY=true
+      - "127.0.0.1:3001:3001"
+    environment:
+      - SERVER_PORT=3001
+      - FRONTEND_URL=http://localhost:3000
+      - TRUST_PROXY=${TRUST_PROXY:-false}
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/uid4oe/system-design-patterns-frontend:latest
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      server:
+        condition: service_healthy
+    restart: unless-stopped

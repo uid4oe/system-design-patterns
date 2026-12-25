@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../packages/core" },
+    { "path": "../patterns/bulkhead" },
+    { "path": "../patterns/circuit-breaker" },
+    { "path": "../patterns/cqrs" },
+    { "path": "../patterns/load-balancer" },
+    { "path": "../patterns/pub-sub" },
+    { "path": "../patterns/rate-limiter" },
+    { "path": "../patterns/saga" }
+  ]
+}

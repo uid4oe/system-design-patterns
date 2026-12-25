@@ -1,0 +1,33 @@
+{
+  "name": "rate-limiter-eval",
+  "scenarios": [
+    {
+      "name": "under_limit",
+      "config": { "requestCount": 20, "requestsPerSecond": 2, "seed": 1 },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.01, "comparator": "lt", "weight": 1 },
+        { "name": "accept_ratio", "threshold": 0.99, "comparator": "gt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "burst_overload",
+      "config": { "requestCount": 40, "requestsPerSecond": 50, "seed": 2 },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.2, "comparator": "gt", "weight": 1 },
+        { "name": "total_rejected", "threshold": 10, "comparator": "gt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "high_capacity_override",
+      "config": {
+        "requestCount": 20,
+        "requestsPerSecond": 10,
+        "seed": 3,
+        "patternParams": { "maxTokens": 10, "refillRate": 15 }
+      },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.01, "comparator": "lt", "weight": 1 }
+      ]
+    }
+  ]
+}

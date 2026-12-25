@@ -1,0 +1,46 @@
+/* ── React Flow Focus Ring Delegation ───────────────────────── */
+
+.react-flow .react-flow__node:focus-visible {
+  outline: none;
+}
+
+.react-flow .react-flow__node:focus-visible .sdp-node-card {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.react-flow__controls-button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* ── Touch-friendly React Flow Controls on touch & < lg viewports ── */
+
+@media (pointer: coarse), (max-width: 1023px) {
+  .react-flow__controls-button {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 10px !important;
+  }
+
+  .react-flow__controls-button svg {
+    max-width: 16px !important;
+    max-height: 16px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .react-flow__controls {
+    margin: 6px !important;
+    flex-direction: row !important;
+  }
+
+  .react-flow__controls-button {
+    border-bottom: none !important;
+    border-right: 1px solid #e2e8f0 !important;
+  }
+
+  .react-flow__controls-button:last-child {
+    border-right: none !important;
+  }
+}

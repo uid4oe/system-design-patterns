@@ -1,0 +1,55 @@
+{
+  "name": "bulkhead-eval",
+  "scenarios": [
+    {
+      "name": "normal_traffic",
+      "config": { "requestCount": 18, "requestsPerSecond": 6, "seed": 1 },
+      "criteria": [
+        { "name": "error_rate", "threshold": 0.01, "comparator": "lt", "weight": 1 },
+        { "name": "pool-a_rejected", "threshold": 1, "comparator": "lt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "service_a_slowdown_isolation",
+      "config": {
+        "requestCount": 36,
+        "requestsPerSecond": 24,
+        "seed": 2,
+        "failureInjection": { "networkLatency": { "service-a": 450 } }
+      },
+      "criteria": [
+        { "name": "pool-a_rejected", "threshold": 0, "comparator": "gt", "weight": 1 },
+        { "name": "pool-b_rejected", "threshold": 1, "comparator": "lt", "weight": 1 },
+        { "name": "pool-c_rejected", "threshold": 1, "comparator": "lt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "weighted_burst_isolation",
+      "config": {
+        "requestCount": 40,
+        "requestsPerSecond": 35,
+        "seed": 3,
+        "patternParams": { "maxConcurrency": 3, "poolRouting": "weighted-a" }
+      },
+      "criteria": [
+        { "name": "pool-a_rejected", "threshold": 0, "comparator": "gt", "weight": 1 },
+        { "name": "pool-b_rejected", "threshold": 1, "comparator": "lt", "weight": 1 },
+        { "name": "pool-c_rejected", "threshold": 1, "comparator": "lt", "weight": 1 }
+      ]
+    },
+    {
+      "name": "service_a_failure",
+      "config": {
+        "requestCount": 24,
+        "requestsPerSecond": 12,
+        "seed": 4,
+        "failureInjection": { "nodeFailures": { "service-a": 1.0 } }
+      },
+      "criteria": [
+        { "name": "pool-b_rejected", "threshold": 1, "comparator": "lt", "weight": 1 },
+        { "name": "pool-c_rejected", "threshold": 1, "comparator": "lt", "weight": 1 },
+        { "name": "error_rate", "threshold": 0.5, "comparator": "lt", "weight": 1 }
+      ]
+    }
+  ]
+}

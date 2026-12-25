@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="og-title og-desc">
+  <title id="og-title">System Design Patterns — Interactive Distributed Systems Lab</title>
+  <desc id="og-desc">Visual simulator for Saga, CQRS, Load Balancer, Pub/Sub, Circuit Breaker, Bulkhead, and Rate Limiter.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff" />
+      <stop offset="35%" stop-color="#f0f4f8" />
+      <stop offset="70%" stop-color="#e8f0fe" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+    <pattern id="dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#94a3b8" fill-opacity="0.28" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#dots)" />
+
+  <!-- Main glass frame -->
+  <rect x="52" y="48" width="1096" height="534" rx="28" fill="#ffffff" fill-opacity="0.82" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Top badge -->
+  <rect x="96" y="88" width="274" height="34" rx="17" fill="#dbeafe" stroke="#93c5fd" stroke-width="1" />
+  <circle cx="117" cy="105" r="5" fill="#16a34a" />
+  <text x="131" y="110" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#1e3a8a">Deterministic Browser Simulator</text>
+
+  <!-- Title & subtitle -->
+  <text x="96" y="182" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="52" font-weight="800" fill="#0f172a" letter-spacing="-1">System Design Patterns</text>
+  <text x="96" y="224" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="400" fill="#334155">Interactive fault-injection lab, live topology playback &amp; evaluation suites</text>
+
+  <!-- Mini topology preview card -->
+  <rect x="96" y="264" width="1008" height="214" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+
+  <!-- Client node -->
+  <rect x="120" y="344" width="118" height="54" rx="27" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
+  <circle cx="147" cy="371" r="5" fill="#2563eb" />
+  <text x="161" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700" fill="#0f172a">client</text>
+
+  <!-- Hub node -->
+  <rect x="334" y="330" width="250" height="82" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+  <circle cx="356" cy="356" r="5.5" fill="#2563eb" />
+  <text x="370" y="361" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700" fill="#0f172a">orchestrator</text>
+  <rect x="512" y="344" width="58" height="22" rx="11" fill="#dbeafe" />
+  <text x="541" y="359" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">ACTIVE</text>
+  <text x="356" y="392" font-family="system-ui, sans-serif" font-size="13" fill="#475569">saga-orchestrator · fault isolation</text>
+
+  <!-- Downstream nodes -->
+  <rect x="722" y="286" width="190" height="48" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" />
+  <circle cx="740" cy="310" r="5" fill="#16a34a" />
+  <text x="754" y="315" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#0f172a">order</text>
+  <text x="900" y="315" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#15803d">HEALTHY</text>
+
+  <rect x="722" y="347" width="190" height="48" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+  <circle cx="740" cy="371" r="5" fill="#d97706" />
+  <text x="754" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#0f172a">payment</text>
+  <text x="900" y="376" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#b45309">ROLLBACK</text>
+
+  <rect x="722" y="408" width="190" height="48" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+  <circle cx="740" cy="432" r="5" fill="#dc2626" />
+  <text x="754" y="437" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#0f172a">inventory</text>
+  <text x="900" y="437" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">FAULT</text>
+
+  <!-- Edges -->
+  <line x1="238" y1="371" x2="328" y2="371" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+  <path d="M 584 355 C 638 355, 664 310, 716 310" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)" />
+  <path d="M 584 371 L 716 371" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrow-amber)" />
+  <path d="M 584 387 C 638 387, 664 432, 716 432" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-red)" />
+
+  <!-- Edge badges -->
+  <rect x="604" y="358" width="92" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+  <text x="650" y="375" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">compensate</text>
+
+  <circle cx="651" cy="410" r="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" />
+  <path d="M 647 406 L 655 414 M 655 406 L 647 414" stroke="#dc2626" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Live metrics mini card -->
+  <rect x="936" y="286" width="144" height="170" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="952" y="312" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#475569">LIVE METRICS</text>
+  <text x="952" y="344" font-family="ui-monospace, monospace" font-size="22" font-weight="700" fill="#15803d">p50 42ms</text>
+  <text x="952" y="372" font-family="ui-monospace, monospace" font-size="16" font-weight="700" fill="#b45309">p99 118ms</text>
+  <text x="952" y="400" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#2563eb">100% evals</text>
+  <polyline points="952,442 976,434 1000,438 1024,422 1048,426 1064,414" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- 7 pattern pills footer -->
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">
+    <rect x="96" y="508" width="100" height="36" rx="12" fill="url(#accent)" />
+    <text x="146" y="531" text-anchor="middle" fill="#ffffff">Saga</text>
+
+    <rect x="208" y="508" width="104" height="36" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="260" y="531" text-anchor="middle" fill="#1e293b">CQRS</text>
+
+    <rect x="324" y="508" width="160" height="36" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="404" y="531" text-anchor="middle" fill="#1e293b">Load Balancer</text>
+
+    <rect x="496" y="508" width="122" height="36" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="557" y="531" text-anchor="middle" fill="#1e293b">Pub/Sub</text>
+
+    <rect x="630" y="508" width="170" height="36" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="715" y="531" text-anchor="middle" fill="#1e293b">Circuit Breaker</text>
+
+    <rect x="812" y="508" width="130" height="36" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="877" y="531" text-anchor="middle" fill="#1e293b">Bulkhead</text>
+
+    <rect x="954" y="508" width="150" height="36" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+    <text x="1029" y="531" text-anchor="middle" fill="#1e293b">Rate Limiter</text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": [
+    "packages/*/src/**/*.test.ts",
+    "patterns/*/src/**/*.test.ts",
+    "server/src/**/*.test.ts",
+    "packages/*/src/__tests__/**/*.ts",
+    "patterns/*/src/__tests__/**/*.ts",
+    "server/src/__tests__/**/*.ts"
+  ]
+}

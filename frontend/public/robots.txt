@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://system-design-patterns.uid4oe.dev/sitemap.xml
