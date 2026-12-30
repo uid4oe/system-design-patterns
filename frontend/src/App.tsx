@@ -28,7 +28,7 @@ import {
   isEditableElement,
   summarizeTimelineEvent,
 } from "./engine/shortcuts.ts";
-import { getSuggestedScenarios } from "./data/pattern-presets.ts";
+import { getSignatureScenario, getSuggestedScenarios } from "./data/pattern-presets.ts";
 import { getCachedPatternGuide, loadPatternGuide } from "./data/guide-loader.ts";
 import type {
   PatternGuideContent,
@@ -41,7 +41,13 @@ import { LearnView, type ExperimentRunStatus } from "./components/LearnView.tsx"
 import { ConfigCard } from "./components/ConfigCard.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { CloseIcon } from "./components/UiIcons.tsx";
-import type { EngineMode, EvalResult, RunSnapshot, ScenarioConfig } from "./types.ts";
+import type {
+  EngineMode,
+  EvalResult,
+  PlaybackSpeed,
+  RunSnapshot,
+  ScenarioConfig,
+} from "./types.ts";
 
 const TopologyView = lazy(() => import("./components/TopologyView.tsx").then((m) => ({ default: m.TopologyView })));
 const MetricsPanel = lazy(() => import("./components/MetricsPanel.tsx").then((m) => ({ default: m.MetricsPanel })));
@@ -163,6 +169,35 @@ function PanelLoadingFallback({
   );
 }
 
+export function resolveInitialScenarioSelection(
+  initialUrl: ReturnType<typeof decodeUrlState>,
+  allowAutoDefault = true,
+): {
+  presetId: string | null;
+  config: ScenarioConfig | null;
+  isAutoDefault: boolean;
+} {
+  if (initialUrl.presetId || initialUrl.config || initialUrl.autorun) {
+    return {
+      presetId: initialUrl.presetId,
+      config: initialUrl.config,
+      isAutoDefault: false,
+    };
+  }
+  if (!allowAutoDefault) {
+    return { presetId: null, config: null, isAutoDefault: false };
+  }
+  const sig = getSignatureScenario(initialUrl.pattern);
+  if (!sig) {
+    return { presetId: null, config: null, isAutoDefault: false };
+  }
+  return {
+    presetId: sig.id,
+    config: scenarioFromPreset(sig, getPatternMetadata(initialUrl.pattern)),
+    isAutoDefault: true,
+  };
+}
+
 export function App() {
   const initialUrl = useMemo(
     () =>
@@ -172,6 +207,10 @@ export function App() {
         getPatternMetadata,
       ),
     [],
+  );
+  const initialSelection = useMemo(
+    () => resolveInitialScenarioSelection(initialUrl),
+    [initialUrl],
   );
 
   const [appView, setAppView] = useState<AppView>(initialUrl.view);
@@ -183,18 +222,76 @@ export function App() {
   const [shortcutsEnabled, setShortcutsEnabled] = useState<boolean>(readShortcutsEnabled);
   const [appAnnouncement, setAppAnnouncement] = useState("");
 
-  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(initialUrl.presetId);
-  const [presetConfig, setPresetConfig] = useState<ScenarioConfig | null>(initialUrl.config);
-  const [presetVersion, setPresetVersion] = useState(initialUrl.config ? 1 : 0);
-  const [draftConfig, setDraftConfig] = useState<ScenarioConfig | null>(initialUrl.config);
-  const [pendingAutorun, setPendingAutorun] = useState<boolean>(
-    initialUrl.autorun && initialUrl.view === "lab" && initialUrl.tab === "simulate",
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(
+    initialSelection.presetId,
   );
+  const [presetConfig, setPresetConfig] = useState<ScenarioConfig | null>(
+    initialSelection.config,
+  );
+  const [presetVersion, setPresetVersion] = useState(initialSelection.config ? 1 : 0);
+  const [draftConfig, setDraftConfig] = useState<ScenarioConfig | null>(
+    initialSelection.config,
+  );
+  const [isAutoDefaultSelection, setIsAutoDefaultSelection] = useState<boolean>(
+    initialSelection.isAutoDefault,
+  );
+  const [urlStepParam, setUrlStepParam] = useState<number | undefined>(
+    initialUrl.view === "overview" ? undefined : initialUrl.step,
+  );
+  const [pendingAutorun, setPendingAutorun] = useState<boolean>(
+    initialUrl.autorun &&
+      initialUrl.view === "lab" &&
+      initialUrl.tab === "simulate" &&
+      initialUrl.step === undefined,
+  );
+  const [pendingHydration, setPendingHydration] = useState<{
+    pattern: string;
+    config: ScenarioConfig;
+    label?: string;
+    step: "end" | number;
+  } | null>(() => {
+    if (
+      initialUrl.autorun &&
+      initialUrl.view === "lab" &&
+      initialUrl.tab === "simulate" &&
+      initialUrl.step === undefined
+    ) {
+      return null;
+    }
+    if (initialUrl.view === "overview") {
+      return null;
+    }
+    const meta = getPatternMetadata(initialUrl.pattern);
+    const sig = getSignatureScenario(initialUrl.pattern);
+    const config =
+      initialSelection.config ?? buildDefaultScenarioConfig(meta);
+    const matchedPreset = initialSelection.presetId
+      ? (getSuggestedScenarios(initialUrl.pattern)?.find(
+          (s) => s.id === initialSelection.presetId,
+        ) ?? sig)
+      : undefined;
+    const label =
+      matchedPreset && configMatchesPreset(config, matchedPreset, meta)
+        ? matchedPreset.label
+        : undefined;
+    return {
+      pattern: initialUrl.pattern,
+      config,
+      ...(label ? { label } : {}),
+      step: initialUrl.step !== undefined ? initialUrl.step : "end",
+    };
+  });
   const [dismissedTakeawayKey, setDismissedTakeawayKey] = useState<string | null>(null);
   const [loadedGuide, setLoadedGuide] = useState<PatternGuideContent | null>(
     () => getCachedPatternGuide(initialUrl.pattern) ?? null,
   );
   const [popstateSeq, setPopstateSeq] = useState(0);
+  const silentHydrationRef = useRef(false);
+  const pendingCrossPatternRunRef = useRef<{
+    pattern: string;
+    config: ScenarioConfig;
+    label: string;
+  } | null>(null);
 
   // Per-pattern Comparison snapshots (Baseline A + Current B) and cached eval results
   const [baselineByPattern, setBaselineByPattern] = useState<Record<string, RunSnapshot | null>>(
@@ -215,8 +312,11 @@ export function App() {
   );
 
   const sim = useSimulation(selectedPattern, effectiveMode, initialUrl.speed);
+  const simCompleteRef = useRef(sim.isComplete);
+  simCompleteRef.current = sim.isComplete;
   const {
     run: simRun,
+    hydrate: simHydrate,
     reset: simReset,
     play: simPlay,
     pause: simPause,
@@ -281,6 +381,81 @@ export function App() {
     );
   }, [sim.latestSnapshot, selectedPattern]);
 
+  // Hydrate completed simulation state silently in browser/static demo mode so visitors
+  // immediately see populated topology, metrics curves, event log, and educational takeaway.
+  useEffect(() => {
+    if (!pendingHydration) return;
+    if (pendingHydration.pattern !== selectedPattern) return;
+    if (effectiveMode !== "browser") {
+      setPendingHydration(null);
+      return;
+    }
+    const target = pendingHydration;
+    setPendingHydration(null);
+    silentHydrationRef.current = !simCompleteRef.current;
+    void simHydrate(target.config, {
+      ...(target.label ? { label: target.label } : {}),
+      step: target.step,
+    });
+  }, [pendingHydration, selectedPattern, effectiveMode, simHydrate]);
+
+  // Clear explicit ?step=N URL pin once the user interacts with playback or runs a new scenario
+  const handleSeek = useCallback(
+    (step: number) => {
+      setUrlStepParam(undefined);
+      silentHydrationRef.current = false;
+      simSeek(step);
+    },
+    [simSeek],
+  );
+
+  const handlePlay = useCallback(() => {
+    setUrlStepParam(undefined);
+    silentHydrationRef.current = false;
+    if (sim.speed === "instant" && sim.cursor >= sim.totalSteps) {
+      simSetSpeed(1);
+    }
+    simPlay();
+  }, [sim.speed, sim.cursor, sim.totalSteps, simSetSpeed, simPlay]);
+
+  const handlePlayAgain = useCallback(() => {
+    setUrlStepParam(undefined);
+    silentHydrationRef.current = false;
+    if (sim.speed === "instant") {
+      simSetSpeed(1);
+    }
+    simReplay();
+  }, [sim.speed, simSetSpeed, simReplay]);
+
+  const handleStepForward = useCallback(() => {
+    setUrlStepParam(undefined);
+    silentHydrationRef.current = false;
+    simStepForward();
+  }, [simStepForward]);
+
+  const handleStepBack = useCallback(() => {
+    setUrlStepParam(undefined);
+    silentHydrationRef.current = false;
+    simStepBack();
+  }, [simStepBack]);
+
+  const handleReset = useCallback(() => {
+    setUrlStepParam(undefined);
+    silentHydrationRef.current = false;
+    simReset();
+  }, [simReset]);
+
+  const handleSelectSpeed = useCallback(
+    (nextSpeed: PlaybackSpeed) => {
+      if (nextSpeed === "instant") {
+        setUrlStepParam(undefined);
+        silentHydrationRef.current = false;
+      }
+      simSetSpeed(nextSpeed);
+    },
+    [simSetSpeed],
+  );
+
   // Autorun URL-hydrated scenario cleanly on initial load (StrictMode-safe)
   useEffect(() => {
     if (!pendingAutorun) return;
@@ -290,6 +465,7 @@ export function App() {
     }
     const timer = setTimeout(() => {
       setPendingAutorun(false);
+      silentHydrationRef.current = false;
       const configToRun =
         presetConfig ?? buildDefaultScenarioConfig(patternEntry?.metadata);
       const matchesPreset = Boolean(
@@ -317,6 +493,9 @@ export function App() {
     pattern: initialUrl.pattern,
   });
   const lastHandledPopstateSeqRef = useRef(0);
+  const lastAppliedSearchRef = useRef<string>(
+    typeof window !== "undefined" ? window.location.search : "",
+  );
   const replaceStateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingReplaceUrlRef = useRef<string | null>(null);
 
@@ -340,6 +519,7 @@ export function App() {
       const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (pendingUrl !== currentUrl) {
         safeHistoryUpdate("replaceState", pendingUrl);
+        lastAppliedSearchRef.current = window.location.search;
       }
     }
   }, [clearReplaceTimer]);
@@ -349,18 +529,20 @@ export function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    const encodeAutoDefault = isAutoDefaultSelection && isActiveScenarioExact;
     const query = encodeUrlState(
       {
         view: appView,
         pattern: selectedPattern,
         tab: workbenchTab,
-        presetId: activeScenarioId,
-        config: draftConfig,
+        presetId: encodeAutoDefault ? null : activeScenarioId,
+        config: encodeAutoDefault ? null : draftConfig,
         speed: sim.speed,
         autorun: false,
+        ...(urlStepParam !== undefined ? { step: urlStepParam } : {}),
       },
       patternEntry?.metadata,
-      activeScenario ?? undefined,
+      encodeAutoDefault ? undefined : (activeScenario ?? undefined),
     );
 
     const nextUrl = `${window.location.pathname}${query}${window.location.hash}`;
@@ -381,6 +563,7 @@ export function App() {
     if (decision.action === "pushState") {
       flushPendingReplaceState();
       safeHistoryUpdate("pushState", nextUrl);
+      lastAppliedSearchRef.current = window.location.search;
     } else if (decision.action === "replaceState") {
       clearReplaceTimer();
       pendingReplaceUrlRef.current = nextUrl;
@@ -390,6 +573,7 @@ export function App() {
         pendingReplaceUrlRef.current = null;
         if (urlToCommit) {
           safeHistoryUpdate("replaceState", urlToCommit);
+          lastAppliedSearchRef.current = window.location.search;
         }
       }, URL_REPLACE_DEBOUNCE_MS);
     } else {
@@ -397,6 +581,7 @@ export function App() {
     }
   }, [
     popstateSeq, appView, selectedPattern, workbenchTab, activeScenarioId,
+    isAutoDefaultSelection, isActiveScenarioExact, urlStepParam,
     draftConfig, sim.speed, patternEntry?.metadata, activeScenario,
     clearReplaceTimer, clearPendingReplaceState, flushPendingReplaceState,
   ]);
@@ -405,33 +590,72 @@ export function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handlePopstate = () => {
+      if (window.location.search === lastAppliedSearchRef.current) {
+        return;
+      }
+      lastAppliedSearchRef.current = window.location.search;
       clearPendingReplaceState();
+      setPendingAutorun(false);
+      pendingCrossPatternRunRef.current = null;
       const next = decodeUrlState(
         window.location.search,
         VALID_PATTERN_NAMES,
         getPatternMetadata,
       );
+      const nextSel = resolveInitialScenarioSelection(
+        next,
+        effectiveMode === "browser",
+      );
       setPopstateSeq((s) => s + 1);
       setAppView(next.view);
       setSelectedPattern(next.pattern);
       setWorkbenchTab(next.tab);
-      setActiveScenarioId(next.presetId);
-      setPresetConfig(next.config);
-      setDraftConfig(next.config);
+      setActiveScenarioId(nextSel.presetId);
+      setPresetConfig(nextSel.config);
+      setDraftConfig(nextSel.config);
+      setIsAutoDefaultSelection(nextSel.isAutoDefault);
+      setUrlStepParam(next.view === "overview" ? undefined : next.step);
       setPresetVersion((v) => v + 1);
       setDismissedTakeawayKey(null);
       simSetSpeed(next.speed);
+
+      if (effectiveMode === "browser" && next.view === "lab") {
+        const meta = getPatternMetadata(next.pattern);
+        const cfg = nextSel.config ?? buildDefaultScenarioConfig(meta);
+        const matchedPreset = nextSel.presetId
+          ? getSuggestedScenarios(next.pattern)?.find((s) => s.id === nextSel.presetId)
+          : undefined;
+        const label =
+          matchedPreset && configMatchesPreset(cfg, matchedPreset, meta)
+            ? matchedPreset.label
+            : undefined;
+        setPendingHydration({
+          pattern: next.pattern,
+          config: cfg,
+          ...(label ? { label } : {}),
+          step: next.step !== undefined ? next.step : "end",
+        });
+      } else {
+        setPendingHydration(null);
+      }
     };
     window.addEventListener("popstate", handlePopstate);
     return () => window.removeEventListener("popstate", handlePopstate);
-  }, [simSetSpeed, clearPendingReplaceState]);
+  }, [effectiveMode, simSetSpeed, clearPendingReplaceState]);
 
   const currentSnapshot = overrideCurrentByPattern[selectedPattern] ?? sim.latestSnapshot;
   const baselineSnapshot = baselineByPattern[selectedPattern] ?? null;
 
   const applyScenarioConfig = useCallback(
-    (config: ScenarioConfig, scenarioId: string | null, openSimulateLab = false) => {
+    (
+      config: ScenarioConfig,
+      scenarioId: string | null,
+      openSimulateLab = false,
+      autoDefault = false,
+    ) => {
       setActiveScenarioId(scenarioId);
+      setIsAutoDefaultSelection(autoDefault);
+      setUrlStepParam(undefined);
       setDismissedTakeawayKey(null);
       setPresetConfig(config);
       setDraftConfig(config);
@@ -445,47 +669,177 @@ export function App() {
     [],
   );
 
-  const switchToPattern = useCallback((name: string) => {
-    setSelectedPattern(name);
-    setActiveScenarioId(null);
-    setPresetConfig(null);
-    setDraftConfig(null);
-    setPresetVersion(0);
-    setDismissedTakeawayKey(null);
-  }, []);
+  const switchToPattern = useCallback(
+    (name: string) => {
+      const sig = getSignatureScenario(name);
+      const meta = getPatternMetadata(name);
+      setSelectedPattern(name);
+      setUrlStepParam(undefined);
+      setDismissedTakeawayKey(null);
+      if (sig && effectiveMode === "browser") {
+        const cfg = scenarioFromPreset(sig, meta);
+        setActiveScenarioId(sig.id);
+        setIsAutoDefaultSelection(true);
+        setPresetConfig(cfg);
+        setDraftConfig(cfg);
+        setPresetVersion((v) => v + 1);
+        setPendingHydration({
+          pattern: name,
+          config: cfg,
+          label: sig.label,
+          step: "end",
+        });
+      } else {
+        setActiveScenarioId(null);
+        setIsAutoDefaultSelection(false);
+        setPresetConfig(null);
+        setDraftConfig(null);
+        setPresetVersion(0);
+      }
+    },
+    [effectiveMode],
+  );
+
+  const handleChangeAppView = useCallback(
+    (nextView: AppView) => {
+      setAppView(nextView);
+      if (
+        nextView === "lab" &&
+        effectiveMode === "browser" &&
+        sim.totalSteps === 0 &&
+        !sim.isComputing
+      ) {
+        setUrlStepParam(undefined);
+        const sig = getSignatureScenario(selectedPattern);
+        const meta = getPatternMetadata(selectedPattern);
+        const usingSignatureFallback = !draftConfig && !presetConfig && Boolean(sig);
+        const cfg =
+          draftConfig ??
+          presetConfig ??
+          (sig ? scenarioFromPreset(sig, meta) : buildDefaultScenarioConfig(meta));
+        if (usingSignatureFallback && sig) {
+          setActiveScenarioId(sig.id);
+          setIsAutoDefaultSelection(true);
+          setPresetConfig(cfg);
+          setDraftConfig(cfg);
+          setPresetVersion((v) => v + 1);
+        }
+        const matchedPreset = activeScenario ?? sig;
+        const label =
+          matchedPreset && configMatchesPreset(cfg, matchedPreset, meta)
+            ? matchedPreset.label
+            : undefined;
+        setPendingHydration({
+          pattern: selectedPattern,
+          config: cfg,
+          ...(label ? { label } : {}),
+          step: "end",
+        });
+      }
+    },
+    [
+      effectiveMode,
+      sim.totalSteps,
+      sim.isComputing,
+      selectedPattern,
+      draftConfig,
+      presetConfig,
+      activeScenario,
+    ],
+  );
 
   const handleTryScenario = useCallback(
     (scenario: SuggestedScenarioPreset) => {
       if (sim.isComputing) return;
+      const executedMatchesScenario = Boolean(
+        sim.latestSnapshot &&
+          sim.latestSnapshot.patternName === selectedPattern &&
+          configMatchesPreset(
+            sim.latestSnapshot.scenario,
+            scenario,
+            patternEntry?.metadata,
+          ),
+      );
+      const isAlreadyCompletedSameScenario =
+        isActiveScenarioExact &&
+        activeScenarioId === scenario.id &&
+        sim.isComplete &&
+        sim.lastEngineMode === effectiveMode &&
+        executedMatchesScenario;
+
+      if (isAlreadyCompletedSameScenario) {
+        setAppView("lab");
+        setWorkbenchTab("simulate");
+        setMobileView("lab");
+        handlePlayAgain();
+        return;
+      }
+
       const config = scenarioFromPreset(scenario, patternEntry?.metadata);
-      applyScenarioConfig(config, scenario.id, true);
-      void simRun(config, { label: scenario.label });
+      applyScenarioConfig(config, scenario.id, true, false);
+      if (effectiveMode === "browser") {
+        silentHydrationRef.current = !sim.isComplete;
+        void simHydrate(config, { label: scenario.label, step: "end" });
+        setAppAnnouncement(
+          `Loaded ${scenario.label} for ${patternEntry?.displayName ?? selectedPattern}.`,
+        );
+      } else {
+        silentHydrationRef.current = false;
+        void simRun(config, { label: scenario.label });
+      }
     },
-    [sim.isComputing, simRun, patternEntry?.metadata, applyScenarioConfig],
+    [
+      sim.isComputing,
+      sim.isComplete,
+      sim.lastEngineMode,
+      sim.latestSnapshot,
+      isActiveScenarioExact,
+      activeScenarioId,
+      handlePlayAgain,
+      patternEntry?.metadata,
+      patternEntry?.displayName,
+      selectedPattern,
+      applyScenarioConfig,
+      effectiveMode,
+      simHydrate,
+      simRun,
+    ],
   );
 
   // Launch an experiment for ANY pattern (from PatternMatrix overview cards/table)
-  const pendingCrossPatternRunRef = useRef<{
-    pattern: string;
-    config: ScenarioConfig;
-    label: string;
-  } | null>(null);
-
   useEffect(() => {
     const pending = pendingCrossPatternRunRef.current;
     if (!pending || pending.pattern !== selectedPattern) return;
     pendingCrossPatternRunRef.current = null;
-    void simRun(pending.config, { label: pending.label });
-  }, [selectedPattern, simRun]);
+    if (effectiveMode === "browser") {
+      silentHydrationRef.current = !simCompleteRef.current;
+      void simHydrate(pending.config, { label: pending.label, step: "end" });
+      setAppAnnouncement(
+        `Loaded ${pending.label} for ${getPatternEntry(pending.pattern)?.displayName ?? pending.pattern}.`,
+      );
+    } else {
+      silentHydrationRef.current = false;
+      void simRun(pending.config, { label: pending.label });
+    }
+  }, [selectedPattern, effectiveMode, simHydrate, simRun]);
 
   const handleMatrixTryExperiment = useCallback(
     (patternName: string, scenario: SuggestedScenarioPreset) => {
       if (sim.isComputing) return;
       const config = scenarioFromPreset(scenario, getPatternMetadata(patternName));
-      applyScenarioConfig(config, scenario.id, true);
+      applyScenarioConfig(config, scenario.id, true, false);
 
       if (patternName === selectedPattern) {
-        void simRun(config, { label: scenario.label });
+        if (effectiveMode === "browser") {
+          silentHydrationRef.current = !sim.isComplete;
+          void simHydrate(config, { label: scenario.label, step: "end" });
+          setAppAnnouncement(
+            `Loaded ${scenario.label} for ${patternEntry?.displayName ?? patternName}.`,
+          );
+        } else {
+          silentHydrationRef.current = false;
+          void simRun(config, { label: scenario.label });
+        }
       } else {
         pendingCrossPatternRunRef.current = {
           pattern: patternName,
@@ -495,7 +849,16 @@ export function App() {
         setSelectedPattern(patternName);
       }
     },
-    [selectedPattern, sim.isComputing, simRun, applyScenarioConfig],
+    [
+      selectedPattern,
+      sim.isComputing,
+      sim.isComplete,
+      effectiveMode,
+      patternEntry?.displayName,
+      simHydrate,
+      simRun,
+      applyScenarioConfig,
+    ],
   );
 
   const handleMatrixOpenLab = useCallback(
@@ -503,19 +866,24 @@ export function App() {
       if (sim.isComputing) return;
       if (patternName !== selectedPattern) {
         switchToPattern(patternName);
+      } else if (effectiveMode === "browser" && sim.totalSteps === 0) {
+        switchToPattern(patternName);
       }
       setAppView("lab");
       setWorkbenchTab("simulate");
       setMobileView("lab");
     },
-    [selectedPattern, sim.isComputing, switchToPattern],
+    [selectedPattern, sim.isComputing, sim.totalSteps, effectiveMode, switchToPattern],
   );
 
   const handleRunCustom = useCallback(
     (config: ScenarioConfig) => {
       if (sim.isComputing) return;
       setDraftConfig(config);
+      setIsAutoDefaultSelection(false);
+      setUrlStepParam(undefined);
       setDismissedTakeawayKey(null);
+      silentHydrationRef.current = false;
       const matchesActivePreset = Boolean(
         activeScenario &&
           configMatchesPreset(config, activeScenario, patternEntry?.metadata),
@@ -532,8 +900,30 @@ export function App() {
   );
 
   const handleResetDefaults = useCallback(() => {
-    applyScenarioConfig(buildDefaultScenarioConfig(patternEntry?.metadata), null);
-  }, [patternEntry?.metadata, applyScenarioConfig]);
+    const defaults = buildDefaultScenarioConfig(patternEntry?.metadata);
+    applyScenarioConfig(defaults, null, false, false);
+    if (effectiveMode === "browser" && sim.totalSteps > 0) {
+      silentHydrationRef.current = !sim.isComplete;
+      void simHydrate(defaults, { step: "end" });
+      setAppAnnouncement(
+        `Restored default configuration for ${patternEntry?.displayName ?? selectedPattern}.`,
+      );
+    }
+  }, [
+    patternEntry?.metadata,
+    patternEntry?.displayName,
+    selectedPattern,
+    applyScenarioConfig,
+    effectiveMode,
+    sim.totalSteps,
+    sim.isComplete,
+    simHydrate,
+  ]);
+
+  const handleDraftConfigChange = useCallback((nextConfig: ScenarioConfig) => {
+    setDraftConfig(nextConfig);
+    setIsAutoDefaultSelection(false);
+  }, []);
 
   const handleQuickNodeFailure = useCallback(
     (nodeId: string, failureRate: number) => {
@@ -556,22 +946,43 @@ export function App() {
 
   const handleLoadEvalScenario = useCallback(
     (config: ScenarioConfig, label: string) => {
-      applyScenarioConfig(config, null, true);
-      void simRun(config, { label });
+      if (sim.isComputing) return;
+      applyScenarioConfig(config, null, true, false);
+      if (effectiveMode === "browser") {
+        silentHydrationRef.current = !sim.isComplete;
+        void simHydrate(config, { label, step: "end" });
+        setAppAnnouncement(
+          `Loaded ${label} for ${patternEntry?.displayName ?? selectedPattern}.`,
+        );
+      } else {
+        silentHydrationRef.current = false;
+        void simRun(config, { label });
+      }
     },
-    [simRun, applyScenarioConfig],
+    [
+      sim.isComputing,
+      effectiveMode,
+      sim.isComplete,
+      patternEntry?.displayName,
+      selectedPattern,
+      simHydrate,
+      simRun,
+      applyScenarioConfig,
+    ],
   );
 
   const handlePatternSelect = useCallback(
     (name: string) => {
       if (name !== selectedPattern && !sim.isComputing) {
         switchToPattern(name);
-      }
-      if (appView !== "lab") {
-        setAppView("lab");
+        if (appView !== "lab") {
+          setAppView("lab");
+        }
+      } else if (appView !== "lab") {
+        handleChangeAppView("lab");
       }
     },
-    [selectedPattern, sim.isComputing, appView, switchToPattern],
+    [selectedPattern, sim.isComputing, appView, switchToPattern, handleChangeAppView],
   );
 
   const getShareUrl = useCallback(() => {
@@ -622,6 +1033,10 @@ export function App() {
     const wasComplete = prevCompleteRef.current;
     prevCompleteRef.current = sim.isComplete;
     if (!wasComplete && sim.isComplete && sim.state.metrics) {
+      if (silentHydrationRef.current) {
+        silentHydrationRef.current = false;
+        return;
+      }
       const { totalRequests, successCount, errorCount } = sim.state.metrics;
       const faultSuffix =
         sim.state.recoverableFaults > 0
@@ -778,12 +1193,13 @@ export function App() {
     handleRunCustom,
     handleOpenShortcuts,
     handleCloseShortcuts,
-    simPlay,
+    handleChangeAppView,
+    simPlay: handlePlay,
     simPause,
-    simStepBack,
-    simStepForward,
-    simReset,
-    simReplay,
+    simStepBack: handleStepBack,
+    simStepForward: handleStepForward,
+    simReset: handleReset,
+    simReplay: handlePlayAgain,
   };
   const shortcutStateRef = useRef(shortcutState);
   shortcutStateRef.current = shortcutState;
@@ -813,7 +1229,7 @@ export function App() {
       if (event.key === "o" || event.key === "O") {
         if (!allowSingleKey) return;
         event.preventDefault();
-        setAppView((prev) => (prev === "overview" ? "lab" : "overview"));
+        s.handleChangeAppView(s.appView === "overview" ? "lab" : "overview");
         return;
       }
 
@@ -937,7 +1353,7 @@ export function App() {
     <>
       <div
         inert={shortcutsOpen || undefined}
-        className="flex flex-col min-h-dvh lg:h-dvh lg:overflow-hidden overflow-x-hidden p-2 lg:p-2.5 gap-2"
+        className="sdp-app-shell flex flex-col min-h-dvh lg:h-dvh lg:overflow-hidden overflow-x-hidden p-2 lg:p-2.5 gap-2"
       >
         <a
           href="#main-content"
@@ -960,7 +1376,7 @@ export function App() {
           mobileView={mobileView}
           effectiveMode={effectiveMode}
           isComputing={sim.isComputing}
-          onChangeAppView={setAppView}
+          onChangeAppView={handleChangeAppView}
           onChangeMobileView={setMobileView}
           onChangeEngineMode={setEngineMode}
           onOpenShortcuts={handleOpenShortcuts}
@@ -1027,7 +1443,7 @@ export function App() {
                   onSelectTab={setWorkbenchTab}
                   hasBaseline={Boolean(baselineSnapshot)}
                   speed={sim.speed}
-                  onSelectSpeed={simSetSpeed}
+                  onSelectSpeed={handleSelectSpeed}
                   getShareUrl={getShareUrl}
                 />
 
@@ -1053,6 +1469,7 @@ export function App() {
                       >
                         <TopologyView
                           patternName={selectedPattern}
+                          activeScenarioLabel={exactActiveScenario?.label ?? null}
                           nodes={sim.state.nodes}
                           edges={sim.state.edges}
                           events={sim.state.events}
@@ -1071,13 +1488,14 @@ export function App() {
                         cursor={sim.cursor}
                         totalSteps={sim.totalSteps}
                         isPlaying={sim.isPlaying}
+                        isComplete={sim.isComplete}
                         scrubberText={timelineScrubberText}
-                        onStepBack={simStepBack}
-                        onPlay={simPlay}
+                        onStepBack={handleStepBack}
+                        onPlay={handlePlay}
                         onPause={simPause}
-                        onStepForward={simStepForward}
-                        onReplay={simReplay}
-                        onSeek={simSeek}
+                        onStepForward={handleStepForward}
+                        onReplay={handlePlayAgain}
+                        onSeek={handleSeek}
                       />
                     )}
 
@@ -1165,7 +1583,7 @@ export function App() {
                               events={sim.state.events}
                               patternName={selectedPattern}
                               activeStep={sim.cursor}
-                              onSeekStep={simSeek}
+                              onSeekStep={handleSeek}
                             />
                           </Suspense>
                         </ErrorBoundary>
@@ -1250,9 +1668,9 @@ export function App() {
                     presetConfig={presetConfig}
                     presetVersion={presetVersion}
                     onRun={handleRunCustom}
-                    onReset={simReset}
+                    onReset={handleReset}
                     onResetDefaults={handleResetDefaults}
-                    onConfigChange={setDraftConfig}
+                    onConfigChange={handleDraftConfigChange}
                   />
                 </div>
               )}
@@ -1283,7 +1701,7 @@ export function App() {
                   (workbenchTab !== "simulate" || mobileView === "learn") && (
                     <button
                       type="button"
-                      onClick={simReset}
+                      onClick={handleReset}
                       aria-label="Cancel simulation"
                       className={`min-h-11 lg:min-h-7 shrink-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 text-[12px] lg:text-[11.5px] font-semibold text-red-700 hover:bg-red-50 transition motion-safe:active:scale-[0.98] ${
                         workbenchTab === "simulate" ? "lg:hidden" : ""

@@ -554,6 +554,27 @@ describe("reduceEventsUpTo", () => {
     expect(byId.get("dead-svc")?.statusLabel).toBe("FAILED");
   });
 
+  it("preserves FAULT state across node_end for partitioned nodes that received zero requests", async () => {
+    const meta = getPatternMetadata("saga");
+    const { events } = await runLocalSimulation("saga", {
+      requestCount: 5,
+      requestsPerSecond: 4,
+      seed: 42,
+      failureInjection: { partitions: [["orchestrator", "inventory"]] },
+      patternParams: { compensationRetries: 1, stepLatencyMs: 80 },
+    });
+
+    const finalState = reduceEventsUpTo(events, events.length, meta);
+    const byId = new Map(finalState.nodes.map((n) => [n.id, n]));
+
+    expect(byId.get("inventory")?.state).toBe("degraded");
+    expect(byId.get("inventory")?.statusLabel).toBe("FAULT");
+    expect(byId.get("shipping")?.state).toBe("idle");
+    expect(byId.get("shipping")?.statusLabel).toBe("IDLE");
+    expect(byId.get("order")?.state).toBe("healthy");
+    expect(byId.get("payment")?.state).toBe("healthy");
+  });
+
   it("clamps live error count and rate to <= 100% when multiple node faults fire for one request", () => {
     const events: SimulationEvent[] = [
       { type: "node_start", node: "publisher", role: "publisher", state: "idle" },

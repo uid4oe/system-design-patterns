@@ -122,14 +122,26 @@ const hookEnv = vi.hoisted(() => {
   };
 });
 
-vi.mock("react", () => ({
-  useState: hookEnv.useState,
-  useRef: hookEnv.useRef,
-  useCallback: hookEnv.useCallback,
-  useMemo: hookEnv.useMemo,
-  useEffect: hookEnv.useEffect,
-}));
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return {
+    ...actual,
+    useState: hookEnv.useState,
+    useRef: hookEnv.useRef,
+    useCallback: hookEnv.useCallback,
+    useMemo: hookEnv.useMemo,
+    useEffect: hookEnv.useEffect,
+    useId: () => ":test-id:",
+    useSyncExternalStore: <T,>(
+      _subscribe: (onStoreChange: () => void) => () => void,
+      getSnapshot: () => T,
+    ) => getSnapshot(),
+    memo: <T,>(component: T) => component,
+  };
+});
 
+import { getPatternMetadata } from "../engine/local-registry.ts";
+import { ConfigCard } from "../components/ConfigCard.tsx";
 import { reduceEvent } from "../engine/playback.ts";
 import {
   MAX_SSE_BUFFER_CHARS,
@@ -676,6 +688,87 @@ describe("useSimulation hook", () => {
     expect(hook.current.latestSnapshot?.metrics.totalRequests).toBe(5);
     expect(hook.current.latestSnapshot?.scenario.seed).toBe(99);
 
+    // Silent local hydration lands directly at completed state or explicit step without calling fetch
+    const hydrateFetchSpy = vi.fn(() => {
+      throw new Error("hydrate must stay local without fetch");
+    });
+    globalThis.fetch = hydrateFetchSpy as unknown as typeof fetch;
+
+    hook.act(() => hook.current.setSpeed(1));
+    await awaitBrowserRun(
+      hook.current.hydrate(
+        { requestCount: 4, requestsPerSecond: 10, seed: 42 },
+        { label: "Hydrated Complete", step: "end" },
+      ),
+    );
+    await hook.flush();
+    expect(hydrateFetchSpy).not.toHaveBeenCalled();
+    expect(hook.current.isComputing).toBe(false);
+    expect(hook.current.isPlaying).toBe(false);
+    expect(hook.current.isComplete).toBe(true);
+    expect(hook.current.cursor).toBe(hook.current.totalSteps);
+    expect(hook.current.totalSteps).toBeGreaterThan(0);
+    expect(hook.current.speed).toBe(1);
+    expect(hook.current.lastEngineMode).toBe("browser");
+    expect(hook.current.latestSnapshot?.label).toBe("Hydrated Complete");
+
+    // Explicit step=0 hydration pauses at step 0 with idle state ready for replay
+    await awaitBrowserRun(
+      hook.current.hydrate(
+        { requestCount: 4, requestsPerSecond: 10, seed: 42 },
+        { label: "Hydrated Step Zero", step: 0 },
+      ),
+    );
+    await hook.flush();
+    expect(hook.current.cursor).toBe(0);
+    expect(hook.current.isComplete).toBe(false);
+    expect(hook.current.isPlaying).toBe(false);
+    expect(hook.current.state.metrics).toBeNull();
+    expect(hook.current.totalSteps).toBeGreaterThan(0);
+
+    // Replay from hydrated run starts calm 1x playback cleanly;
+    // starting another hydrate mid-playback stops isPlaying synchronously before await settles.
+    hook.act(() => hook.current.replay());
+    expect(hook.current.isPlaying).toBe(true);
+    expect(hook.current.cursor).toBeGreaterThan(0);
+    expect(hook.current.cursor).toBeLessThan(hook.current.totalSteps);
+
+    const interruptingHydrate = hook.act(() =>
+      hook.current.hydrate(
+        { requestCount: 3, requestsPerSecond: 10, seed: 7 },
+        { label: "Interrupting Hydrate", step: "end" },
+      ),
+    );
+    expect(hook.current.isPlaying).toBe(false);
+    await awaitBrowserRun(interruptingHydrate);
+    await hook.flush();
+    expect(hook.current.isComplete).toBe(true);
+    expect(hook.current.latestSnapshot?.label).toBe("Interrupting Hydrate");
+
+    // Starting hydrate mid-flight while run() is computing clears isComputing synchronously
+    const computingRun = hook.act(() =>
+      hook.current.run(
+        { requestCount: 4, requestsPerSecond: 10, seed: 11 },
+        { label: "In-Flight Computing Run" },
+      ),
+    );
+    expect(hook.current.isComputing).toBe(true);
+    const overridingHydrate = hook.act(() =>
+      hook.current.hydrate(
+        { requestCount: 3, requestsPerSecond: 10, seed: 12 },
+        { label: "Override Computing Hydrate", step: "end" },
+      ),
+    );
+    expect(hook.current.isComputing).toBe(false);
+    expect(hook.current.isPlaying).toBe(false);
+    await awaitBrowserRun(
+      Promise.all([computingRun, overridingHydrate]).then(() => undefined),
+    );
+    await hook.flush();
+    expect(hook.current.isComputing).toBe(false);
+    expect(hook.current.isComplete).toBe(true);
+    expect(hook.current.latestSnapshot?.label).toBe("Override Computing Hydrate");
+
     // Switching patterns mid-flight cancels pending simulation and resets state
     const inFlight = hook.current.run(
       { requestCount: 4, requestsPerSecond: 5, seed: 3 },
@@ -692,6 +785,7 @@ describe("useSimulation hook", () => {
     expect(hook.current.totalSteps).toBe(0);
     expect(hook.current.cursor).toBe(0);
     expect(hook.current.isComputing).toBe(false);
+    expect(hook.current.lastEngineMode).toBeNull();
     expect(hook.current.latestSnapshot).toBeNull();
 
     // Unmount clears active playback timers without throwing
@@ -788,6 +882,7 @@ describe("useSimulation hook", () => {
     expect(hook.current.isComputing).toBe(false);
     expect(hook.current.isPlaying).toBe(false);
     expect(hook.current.isComplete).toBe(true);
+    expect(hook.current.lastEngineMode).toBe("server");
     expect(hook.current.cursor).toBe(4);
     expect(hook.current.latestSnapshot?.metrics.totalRequests).toBe(1);
 
@@ -795,6 +890,9 @@ describe("useSimulation hook", () => {
     hook.act(() => hook.current.play());
     expect(hook.current.cursor).toBe(2);
     expect(hook.current.isPlaying).toBe(true);
+
+    hook.act(() => hook.current.reset());
+    expect(hook.current.lastEngineMode).toBeNull();
 
     hook.unmount();
   });
@@ -1124,5 +1222,49 @@ describe("useSimulation hook", () => {
       "Simulation stream exceeded maximum event limit",
     );
     eventCapHook.unmount();
+  });
+
+  it("does not echo onConfigChange when ConfigCard hydrates a new presetVersion on the same pattern", async () => {
+    const sagaMeta = getPatternMetadata("saga");
+    const onConfigChange = vi.fn();
+    const renderConfigCard = ConfigCard as unknown as (props: {
+      isComputing: boolean;
+      isRunning: boolean;
+      metadata: typeof sagaMeta;
+      presetConfig: ScenarioConfig | null;
+      presetVersion: number;
+      onRun: (config: ScenarioConfig) => void;
+      onReset: () => void;
+      onConfigChange: (config: ScenarioConfig) => void;
+    }) => unknown;
+
+    const card = mountHook(renderConfigCard, {
+      isComputing: false,
+      isRunning: false,
+      metadata: sagaMeta,
+      presetConfig: { requestCount: 10, requestsPerSecond: 5, seed: 42 },
+      presetVersion: 1,
+      onRun: () => undefined,
+      onReset: () => undefined,
+      onConfigChange,
+    });
+    await card.flush();
+    expect(onConfigChange).not.toHaveBeenCalled();
+
+    // Parent-driven preset/popstate hydration must update form state silently without echoing onConfigChange
+    card.rerender({
+      isComputing: false,
+      isRunning: false,
+      metadata: sagaMeta,
+      presetConfig: { requestCount: 16, requestsPerSecond: 8, seed: 99 },
+      presetVersion: 2,
+      onRun: () => undefined,
+      onReset: () => undefined,
+      onConfigChange,
+    });
+    await card.flush();
+    expect(onConfigChange).not.toHaveBeenCalled();
+
+    card.unmount();
   });
 });

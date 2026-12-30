@@ -255,6 +255,7 @@ interface InteractiveChartCardProps {
   series: SeriesLine[];
   headerReadout: ReactNode;
   formatTooltip: (index: number) => string;
+  className?: string;
 }
 
 const InteractiveChartCard = memo(function InteractiveChartCard({
@@ -267,6 +268,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
   series,
   headerReadout,
   formatTooltip,
+  className,
 }: InteractiveChartCardProps) {
   const summaryId = `${useId()}-summary`;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -429,7 +431,21 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
           : { left: "50%", transform: "translateX(-50%)" };
 
   return (
-    <div className="flex flex-col rounded-lg border border-[var(--color-border-light)] bg-white/75 px-2.5 py-1.5">
+    <div
+      className={`sdp-chart-card relative flex flex-col rounded-lg border border-[var(--color-border-light)] bg-white/75 px-2.5 py-1.5${
+        className ? ` ${className}` : ""
+      }`}
+    >
+      {clampedIndex !== null && xPct !== null && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-full mb-1.5 z-30 max-w-full truncate whitespace-nowrap rounded-md bg-slate-900/95 ring-1 ring-white/15 px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-white shadow-md"
+          style={tooltipStyle}
+        >
+          {formatTooltip(clampedIndex)}
+        </div>
+      )}
+
       <div className="flex items-center justify-between flex-wrap text-[10.5px] mb-1 gap-x-1.5 gap-y-0.5">
         <span className="min-w-0 font-semibold text-[var(--color-text-secondary)] truncate">
           {title}
@@ -487,7 +503,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
           }}
           onBlur={clearActiveIndex}
           onKeyDown={handleKeyDown}
-          className="relative w-full h-11 touch-pan-y cursor-crosshair rounded border-y border-slate-200/70 bg-slate-50/35 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+          className="sdp-chart-plot relative w-full h-11 touch-pan-y cursor-crosshair rounded border-y border-slate-200/70 bg-slate-50/35 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
         >
           <span id={summaryId} className="sr-only">
             {summaryText}
@@ -552,13 +568,6 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
                   />
                 );
               })}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-7 z-30 max-w-full truncate whitespace-nowrap rounded-md bg-slate-900/95 px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-white shadow-sm"
-                style={tooltipStyle}
-              >
-                {formatTooltip(clampedIndex)}
-              </div>
             </>
           )}
 
@@ -836,6 +845,7 @@ export const MetricsCharts = memo(function MetricsCharts({
           series={primaryData.series}
           headerReadout={primaryHeaderReadout}
           formatTooltip={formatPrimaryTooltip}
+          className={chartCount === 3 ? "sm:col-span-2 xl:col-span-1" : undefined}
         />
       )}
     </div>

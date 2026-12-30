@@ -18,6 +18,7 @@ import {
   SIMULATION_NODE_WIDTH,
   computeDefaultPositions,
   formatNodeEvent,
+  resolveConvergingTargetHandles,
 } from "../components/TopologyView.tsx";
 import { formatEdgeDisplayLabel } from "../components/PacketEdge.tsx";
 import { MetricsPanel } from "../components/MetricsPanel.tsx";
@@ -249,6 +250,30 @@ describe("TopologyView computeDefaultPositions", () => {
           ).toBeGreaterThanOrEqual(estimatedPillWidth);
         }
       }
+    }
+  });
+
+  it("assigns dedicated top and bottom target handles to converging CQRS read-model edges without altering other patterns", () => {
+    const cqrsInitial = buildInitialState(getPatternMetadata("cqrs"));
+    const cqrsPositions = computeDefaultPositions(cqrsInitial.nodes);
+    const cqrsHandles = resolveConvergingTargetHandles(
+      cqrsInitial.edges,
+      cqrsPositions,
+    );
+
+    expect(cqrsHandles.handleByEdgeKey.get("projector->read-model")).toBe("target-top");
+    expect(cqrsHandles.handleByEdgeKey.get("query-svc->read-model")).toBe("target-bottom");
+    expect(cqrsHandles.topHandleNodes.has("read-model")).toBe(true);
+    expect(cqrsHandles.bottomHandleNodes.has("read-model")).toBe(true);
+
+    for (const patternName of ALL_PATTERN_NAMES) {
+      if (patternName === "cqrs") continue;
+      const initial = buildInitialState(getPatternMetadata(patternName));
+      const handles = resolveConvergingTargetHandles(
+        initial.edges,
+        computeDefaultPositions(initial.nodes),
+      );
+      expect(handles.handleByEdgeKey.size).toBe(0);
     }
   });
 });

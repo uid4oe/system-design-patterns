@@ -44,6 +44,7 @@ import { CloseIcon } from "./UiIcons.tsx";
 
 interface TopologyViewProps {
   patternName: string | null;
+  activeScenarioLabel?: string | null;
   nodes: TopologyNode[];
   edges: TopologyEdge[];
   events: SimulationEvent[];
@@ -132,6 +133,8 @@ interface SimulationNodeData extends TopologyNode {
   isSelected: boolean;
   reducedMotion: boolean;
   hasTargetHandle: boolean;
+  hasTopTargetHandle: boolean;
+  hasBottomTargetHandle: boolean;
   hasSourceHandle: boolean;
 }
 
@@ -150,8 +153,11 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
   const isSelected = nodeData.isSelected;
   const isClient = nodeData.id === "client";
   const shouldAnimate = !nodeData.reducedMotion && (nodeData.state === "active" || isTarget);
-  const handleTop = isClient ? 18 : 30;
+  const handleTop = isClient ? 18 : 28;
   const shouldScaleTarget = isTarget && !nodeData.reducedMotion;
+  const isCompactBadge = Boolean(
+    nodeData.statusLabel && nodeData.statusLabel.length > 9,
+  );
 
   return (
     <div
@@ -161,7 +167,7 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
         background: isClient ? "rgba(241, 245, 249, 0.95)" : style.bg,
         border: `1.75px solid ${isSelected ? "#2563eb" : style.border}`,
         borderRadius: isClient ? "9999px" : "0.75rem",
-        padding: isClient ? "0 14px" : "8px 10px",
+        padding: isClient ? "0 14px" : isCompactBadge ? "7px 7px" : "7px 8px",
         height: isClient ? 36 : undefined,
         display: isClient ? "flex" : undefined,
         alignItems: isClient ? "center" : undefined,
@@ -192,6 +198,22 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
           style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
         />
       )}
+      {nodeData.hasTopTargetHandle && (
+        <Handle
+          id="target-top"
+          type="target"
+          position={Position.Top}
+          style={{ background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasBottomTargetHandle && (
+        <Handle
+          id="target-bottom"
+          type="target"
+          position={Position.Bottom}
+          style={{ background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
       {nodeData.hasSourceHandle && (
         <Handle
           type="source"
@@ -200,21 +222,21 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
         />
       )}
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 5, width: "100%" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: isCompactBadge ? 3 : 4, width: "100%" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: isCompactBadge ? 3 : 4, minWidth: 0 }}>
           <span
             aria-hidden="true"
             className={shouldAnimate ? "animate-pulse" : undefined}
             style={{
-              width: 14,
-              height: 14,
+              width: isCompactBadge ? 12 : 13,
+              height: isCompactBadge ? 12 : 13,
               borderRadius: "50%",
               background: style.badgeBg,
               color: style.dot,
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 9,
+              fontSize: isCompactBadge ? 8 : 8.5,
               fontWeight: 800,
               flexShrink: 0,
             }}
@@ -225,7 +247,7 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
             title={nodeData.id}
             style={{
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-              fontSize: 11.5,
+              fontSize: isCompactBadge ? 10.5 : 11,
               fontWeight: 600,
               color: "#0f172a",
               whiteSpace: "nowrap",
@@ -240,10 +262,10 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
         {!isClient && nodeData.statusLabel && (
           <span
             style={{
-              fontSize: 9.5,
+              fontSize: isCompactBadge ? 8 : 9.5,
               fontWeight: 700,
-              letterSpacing: "0.02em",
-              padding: "1px 5px",
+              letterSpacing: isCompactBadge ? "0" : "0.02em",
+              padding: isCompactBadge ? "1px 3.5px" : "1px 5px",
               borderRadius: 9999,
               background: style.badgeBg,
               color: style.badgeText,
@@ -337,6 +359,8 @@ function isSameFlowNode(
   isSelected: boolean,
   reducedMotion: boolean,
   hasTargetHandle: boolean,
+  hasTopTargetHandle: boolean,
+  hasBottomTargetHandle: boolean,
   hasSourceHandle: boolean,
   ariaLabel: string,
 ): boolean {
@@ -355,6 +379,8 @@ function isSameFlowNode(
     prevData.isSelected === isSelected &&
     prevData.reducedMotion === reducedMotion &&
     prevData.hasTargetHandle === hasTargetHandle &&
+    prevData.hasTopTargetHandle === hasTopTargetHandle &&
+    prevData.hasBottomTargetHandle === hasBottomTargetHandle &&
     prevData.hasSourceHandle === hasSourceHandle &&
     metricsEqual(prevData.metrics, tn.metrics)
   );
@@ -364,6 +390,7 @@ function isSameFlowEdge(
   prev: Edge<PacketEdgeData>,
   source: string,
   target: string,
+  targetHandle: string | undefined,
   markerId: string,
   nextData: PacketEdgeData,
 ): boolean {
@@ -372,6 +399,7 @@ function isSameFlowEdge(
   return (
     prev.source === source &&
     prev.target === target &&
+    prev.targetHandle === targetHandle &&
     prev.markerEnd === markerId &&
     prevData.label === nextData.label &&
     prevData.requestCount === nextData.requestCount &&
@@ -512,6 +540,72 @@ export function computeDefaultPositions(
   return positions;
 }
 
+/**
+ * Route converging upper/lower incoming edges onto dedicated top/bottom target handles
+ * so multi-branch topologies (such as CQRS write + read paths entering `read-model`)
+ * never share or cross the same horizontal corridor.
+ */
+export function resolveConvergingTargetHandles(
+  edges: readonly Pick<TopologyEdge, "from" | "to">[],
+  positions: Readonly<Record<string, { x: number; y: number }>>,
+): {
+  handleByEdgeKey: Map<string, "target-top" | "target-bottom">;
+  topHandleNodes: Set<string>;
+  bottomHandleNodes: Set<string>;
+} {
+  const incomingByTarget = new Map<string, Pick<TopologyEdge, "from" | "to">[]>();
+  for (const edge of edges) {
+    const list = incomingByTarget.get(edge.to);
+    if (list) {
+      list.push(edge);
+    } else {
+      incomingByTarget.set(edge.to, [edge]);
+    }
+  }
+
+  const handleByEdgeKey = new Map<string, "target-top" | "target-bottom">();
+  const topHandleNodes = new Set<string>();
+  const bottomHandleNodes = new Set<string>();
+
+  for (const [targetId, incoming] of incomingByTarget.entries()) {
+    if (incoming.length < 2) continue;
+    const targetPos = Object.hasOwn(positions, targetId)
+      ? positions[targetId]
+      : undefined;
+    if (!targetPos) continue;
+
+    let hasUpper = false;
+    let hasLower = false;
+    for (const edge of incoming) {
+      const fromPos = Object.hasOwn(positions, edge.from)
+        ? positions[edge.from]
+        : undefined;
+      if (!fromPos) continue;
+      if (fromPos.y < targetPos.y - 40) hasUpper = true;
+      if (fromPos.y > targetPos.y + 40) hasLower = true;
+    }
+
+    if (hasUpper && hasLower) {
+      for (const edge of incoming) {
+        const fromPos = Object.hasOwn(positions, edge.from)
+          ? positions[edge.from]
+          : undefined;
+        if (!fromPos) continue;
+        const key = `${edge.from}->${edge.to}`;
+        if (fromPos.y < targetPos.y - 40) {
+          handleByEdgeKey.set(key, "target-top");
+          topHandleNodes.add(targetId);
+        } else if (fromPos.y > targetPos.y + 40) {
+          handleByEdgeKey.set(key, "target-bottom");
+          bottomHandleNodes.add(targetId);
+        }
+      }
+    }
+  }
+
+  return { handleByEdgeKey, topHandleNodes, bottomHandleNodes };
+}
+
 export function formatNodeEvent(event: SimulationEvent): string {
   switch (event.type) {
     case "node_start":
@@ -564,6 +658,7 @@ function eventTouchesNode(event: SimulationEvent, nodeId: string): boolean {
 
 function TopologyInner({
   patternName,
+  activeScenarioLabel,
   nodes,
   edges,
   events,
@@ -600,6 +695,7 @@ function TopologyInner({
   const [isCompactCanvas, setIsCompactCanvas] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 500,
   );
+  const [canvasHeight, setCanvasHeight] = useState(0);
   const [draggedPositions, setDraggedPositions] = useState<
     Record<string, { x: number; y: number }>
   >({});
@@ -760,6 +856,7 @@ function TopologyInner({
       const revealed = wasHidden;
       wasHidden = false;
       setIsCompactCanvas(width < 500);
+      setCanvasHeight((prev) => (Math.abs(prev - height) >= 4 ? height : prev));
       if (userPositionedRef.current) return;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
@@ -773,15 +870,26 @@ function TopologyInner({
     };
   }, [safeFitView]);
 
+  const metricsNodeCount = nodes.reduce(
+    (count, n) => count + (n.metrics ? 1 : 0),
+    0,
+  );
+
   useEffect(() => {
     if (!nodesInitialized || userPositionedRef.current) return;
-    const rafId = requestAnimationFrame(() => {
-      if (!userPositionedRef.current) {
-        safeFitView(180);
-      }
+    let innerRaf = 0;
+    const outerRaf = requestAnimationFrame(() => {
+      innerRaf = requestAnimationFrame(() => {
+        if (!userPositionedRef.current) {
+          safeFitView(180);
+        }
+      });
     });
-    return () => cancelAnimationFrame(rafId);
-  }, [nodesInitialized, patternName, nodes.length, safeFitView]);
+    return () => {
+      cancelAnimationFrame(outerRaf);
+      cancelAnimationFrame(innerRaf);
+    };
+  }, [nodesInitialized, patternName, nodes.length, metricsNodeCount, safeFitView]);
 
   const fitViewOptions = useMemo(
     () => ({
@@ -808,12 +916,20 @@ function TopologyInner({
     return computeDefaultPositions(structuralNodes);
   }, [nodeStructureKey]);
 
+  const edgeTargetHandles = useMemo(
+    () => resolveConvergingTargetHandles(edges, defaultPositions),
+    [edges, defaultPositions],
+  );
+
   const flowNodes = useMemo<Node<SimulationNodeData>[]>(() => {
     const activeSet = new Set(activeNodeIds ?? []);
-    const hasIncoming = new Set<string>();
+    const hasLeftIncoming = new Set<string>();
     const hasOutgoing = new Set<string>();
     for (const edge of edges) {
-      hasIncoming.add(edge.to);
+      const edgeKey = `${edge.from}->${edge.to}`;
+      if (!edgeTargetHandles.handleByEdgeKey.has(edgeKey)) {
+        hasLeftIncoming.add(edge.to);
+      }
       hasOutgoing.add(edge.from);
     }
 
@@ -829,7 +945,9 @@ function TopologyInner({
         { x: 0, y: 0 };
       const isActiveTarget = activeSet.has(tn.id);
       const isSelected = selectedNodeId === tn.id;
-      const hasTargetHandle = hasIncoming.has(tn.id);
+      const hasTargetHandle = hasLeftIncoming.has(tn.id);
+      const hasTopTargetHandle = edgeTargetHandles.topHandleNodes.has(tn.id);
+      const hasBottomTargetHandle = edgeTargetHandles.bottomHandleNodes.has(tn.id);
       const hasSourceHandle = hasOutgoing.has(tn.id);
       const ariaLabel = `${tn.id}, ${tn.role}, ${tn.statusLabel ?? tn.state}`;
 
@@ -844,6 +962,8 @@ function TopologyInner({
           isSelected,
           reducedMotion,
           hasTargetHandle,
+          hasTopTargetHandle,
+          hasBottomTargetHandle,
           hasSourceHandle,
           ariaLabel,
         )
@@ -870,6 +990,8 @@ function TopologyInner({
           isSelected,
           reducedMotion,
           hasTargetHandle,
+          hasTopTargetHandle,
+          hasBottomTargetHandle,
           hasSourceHandle,
         },
       };
@@ -883,7 +1005,16 @@ function TopologyInner({
 
     prevFlowNodesRef.current = { byId: nextById, list: nextList };
     return nextList;
-  }, [nodes, edges, activeNodeIds, draggedPositions, defaultPositions, selectedNodeId, reducedMotion]);
+  }, [
+    nodes,
+    edges,
+    activeNodeIds,
+    draggedPositions,
+    defaultPositions,
+    edgeTargetHandles,
+    selectedNodeId,
+    reducedMotion,
+  ]);
 
   const flowEdges = useMemo<Edge<PacketEdgeData>[]>(() => {
     const activeSet = new Set(activeEdgeKeys ?? []);
@@ -909,6 +1040,7 @@ function TopologyInner({
         isActive,
       });
       const markerId = `${markerPrefix}-arrow-${markerKey}`;
+      const targetHandle = edgeTargetHandles.handleByEdgeKey.get(key);
 
       const edgeData: PacketEdgeData = {
         label: te.label,
@@ -922,7 +1054,10 @@ function TopologyInner({
       };
 
       const prev = prevById.get(key);
-      if (prev && isSameFlowEdge(prev, te.from, te.to, markerId, edgeData)) {
+      if (
+        prev &&
+        isSameFlowEdge(prev, te.from, te.to, targetHandle, markerId, edgeData)
+      ) {
         nextById.set(key, prev);
         if (allReused && prevList[idx] !== prev) {
           allReused = false;
@@ -935,6 +1070,7 @@ function TopologyInner({
         id: key,
         source: te.from,
         target: te.to,
+        ...(targetHandle ? { targetHandle } : {}),
         type: "packet",
         markerEnd: markerId,
         data: edgeData,
@@ -949,7 +1085,15 @@ function TopologyInner({
 
     prevFlowEdgesRef.current = { byId: nextById, list: nextList };
     return nextList;
-  }, [edges, activeEdgeKeys, nodes, failureInjection?.partitions, reducedMotion, markerPrefix]);
+  }, [
+    edges,
+    activeEdgeKeys,
+    nodes,
+    failureInjection?.partitions,
+    edgeTargetHandles,
+    reducedMotion,
+    markerPrefix,
+  ]);
 
   const handleNodesChange = useCallback((changes: NodeChange[]) => {
     let positionBatch: Record<string, { x: number; y: number }> | null = null;
@@ -1168,9 +1312,30 @@ function TopologyInner({
   );
 
   const selectedStyle = selectedNode ? getStateStyle(selectedNode.state) : null;
+  const shouldFloatInspector =
+    !isCompactCanvas && (canvasHeight === 0 || canvasHeight >= 275);
+  const isDockedInspectorOpen = Boolean(selectedNode && !shouldFloatInspector);
+  const showCanvasCaption = !selectedNode && (canvasHeight === 0 || canvasHeight >= 215);
+
+  useEffect(() => {
+    if (!selectedNodeId || shouldFloatInspector) return;
+    const el = inspectorRef.current;
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({
+        block: "nearest",
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, [selectedNodeId, shouldFloatInspector, reducedMotion]);
 
   return (
-    <div className="relative flex-1 min-h-0 flex flex-col sm:overflow-hidden">
+    <div
+      className={`relative flex flex-col ${
+        isDockedInspectorOpen
+          ? "flex-auto shrink-0"
+          : "flex-1 min-h-0 sm:overflow-hidden"
+      }`}
+    >
       <div
         role="status"
         aria-live="polite"
@@ -1184,7 +1349,9 @@ function TopologyInner({
         ref={canvasRef}
         role="region"
         aria-label={`${patternName ?? "Pattern"} topology canvas`}
-        className="relative flex-1 min-h-[296px] sm:min-h-0 overflow-hidden"
+        className={`relative flex-1 min-h-[296px] ${
+          isDockedInspectorOpen ? "sm:min-h-[168px]" : "sm:min-h-0"
+        } overflow-hidden`}
         onPointerDownCapture={handlePointerDownCapture}
         onKeyDownCapture={handleKeyDownCapture}
         onKeyDown={handleCanvasKeyDown}
@@ -1255,9 +1422,19 @@ function TopologyInner({
           </button>
         )}
 
-        {!selectedNode && (
-          <div className="hidden sm:block pointer-events-none absolute top-2 left-2.5 z-10 rounded-md bg-white/80 backdrop-blur-xs px-2 py-0.5 text-[10px] text-[var(--color-text-tertiary)]">
-            Select a node to inspect · Drag to arrange
+        {showCanvasCaption && (
+          <div className="hidden sm:flex items-center gap-1.5 pointer-events-none absolute top-2 left-2.5 z-10 max-w-[calc(100%-9rem)] rounded-md bg-white/85 backdrop-blur-xs border border-[var(--color-border-light)] px-2 py-0.5 text-[10px] text-[var(--color-text-tertiary)]">
+            {activeScenarioLabel ? (
+              <>
+                <span className="font-semibold text-[var(--color-text-secondary)] truncate">
+                  {activeScenarioLabel}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="shrink-0">Click any node to inspect</span>
+              </>
+            ) : (
+              <span>Select a node to inspect · Drag to arrange</span>
+            )}
           </div>
         )}
       </div>
@@ -1268,7 +1445,11 @@ function TopologyInner({
           role="region"
           aria-label={`Node inspector for ${selectedNode.id}`}
           data-dismissible-overlay="true"
-          className="relative shrink-0 w-full border-t border-[var(--color-border)] bg-white/95 backdrop-blur-md px-3 py-2.5 sm:absolute sm:bottom-2 sm:left-2 sm:z-20 sm:w-[min(340px,calc(100%-3.5rem))] sm:rounded-xl sm:border sm:shadow-lg sm:py-2 animate-fade-in"
+          className={`relative shrink-0 w-full border-t border-[var(--color-border)] bg-white/95 backdrop-blur-md px-3 py-2.5 animate-fade-in ${
+            shouldFloatInspector
+              ? "sm:absolute sm:bottom-2 sm:left-2 sm:z-20 sm:w-[min(312px,calc(100%-3.5rem))] sm:max-h-[calc(100%-1rem)] sm:overflow-y-auto custom-scrollbar sm:rounded-xl sm:border sm:shadow-lg sm:py-2"
+              : "sm:py-2"
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0 flex-wrap sm:flex-nowrap">
@@ -1442,7 +1623,7 @@ export const TopologyView = memo(function TopologyView(props: TopologyViewProps)
   }
 
   return (
-    <div className="flex-1 shrink-0 min-h-[260px] sm:min-h-[300px] lg:min-h-[210px] flex flex-col sm:overflow-hidden animate-fade-in">
+    <div className="sdp-topology-shell flex-auto shrink-0 min-h-[260px] sm:min-h-[300px] lg:min-h-[210px] flex flex-col animate-fade-in">
       <ReactFlowProvider>
         <TopologyInner {...props} />
       </ReactFlowProvider>

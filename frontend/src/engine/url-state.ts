@@ -88,6 +88,7 @@ export interface UrlAppState {
   config: ScenarioConfig | null;
   speed: PlaybackSpeed;
   autorun: boolean;
+  step?: number;
 }
 
 export const DEFAULT_PATTERN = "saga";
@@ -95,6 +96,7 @@ export const DEFAULT_REQUEST_COUNT = 12;
 export const DEFAULT_RPS = 6;
 export const DEFAULT_SEED = 42;
 export const MAX_URL_SEARCH_LENGTH = 8192;
+export const MAX_URL_STEP = 50_000;
 
 const MAX_PARTITION_TOKENS = 64;
 const FORBIDDEN_URL_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -202,7 +204,8 @@ export function encodeUrlState(
     state.tab !== "simulate" ||
     Boolean(state.presetId) ||
     state.speed !== 1 ||
-    state.autorun;
+    state.autorun ||
+    state.step !== undefined;
 
   if (hasNonDefaultLabState && state.pattern) {
     params.set("pattern", state.pattern);
@@ -361,6 +364,10 @@ export function encodeUrlState(
     params.set("autorun", "1");
   }
 
+  if (state.step !== undefined && Number.isFinite(state.step)) {
+    params.set("step", String(clampInt(state.step, 0, MAX_URL_STEP, 0)));
+  }
+
   // If query has config overrides on the default pattern, keep `pattern` explicit and first
   if (params.size > 0 && !params.has("pattern") && state.pattern) {
     const ordered = new URLSearchParams();
@@ -419,6 +426,15 @@ export function decodeUrlState(
 
   const rawAutorun = params.get("autorun");
   const autorun = rawAutorun === "1" || rawAutorun === "true";
+
+  const rawStep = params.get("step");
+  let step: number | undefined;
+  if (rawStep !== null && rawStep.trim() !== "") {
+    const parsedStep = Number(rawStep);
+    if (Number.isFinite(parsedStep)) {
+      step = clampInt(parsedStep, 0, MAX_URL_STEP, 0);
+    }
+  }
 
   // Resolve preset if valid for this pattern
   const rawPreset = params.get("preset");
@@ -662,5 +678,6 @@ export function decodeUrlState(
     config,
     speed,
     autorun,
+    ...(step !== undefined ? { step } : {}),
   };
 }

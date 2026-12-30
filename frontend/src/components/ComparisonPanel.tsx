@@ -314,7 +314,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
         : statusMessage;
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-3.5 animate-fade-in">
+    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-3.5 animate-panel-enter">
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {liveStatusText}
       </div>
@@ -538,27 +538,27 @@ export const ComparisonPanel = memo(function ComparisonPanel({
           aria-label="Metric comparison table"
           className="rounded-xl border border-[var(--color-border-light)] bg-white/80 overflow-x-auto focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] focus-visible:outline-offset-1"
         >
-          <table className="w-full text-[11.5px]">
+          <table className="w-full text-[11px] sm:text-[11.5px]">
             <thead>
               <tr className="border-b border-[var(--color-border-light)] bg-slate-50/90 text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">
-                <th scope="col" className="text-left py-2 px-3 font-semibold">Metric</th>
-                <th scope="col" className="text-right py-2 px-3 font-semibold whitespace-nowrap">Baseline (A)</th>
-                <th scope="col" className="text-right py-2 px-3 font-semibold whitespace-nowrap">Current (B)</th>
-                <th scope="col" className="text-right py-2 px-3 font-semibold whitespace-nowrap">Delta</th>
+                <th scope="col" className="text-left py-2 px-2 sm:px-3 font-semibold">Metric</th>
+                <th scope="col" className="text-right py-2 px-2 sm:px-3 font-semibold whitespace-nowrap">Baseline (A)</th>
+                <th scope="col" className="text-right py-2 px-2 sm:px-3 font-semibold whitespace-nowrap">Current (B)</th>
+                <th scope="col" className="text-right py-2 px-2 sm:px-3 font-semibold whitespace-nowrap">Delta</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-light)] font-mono tabular-nums">
               <tr>
-                <td className="py-2 px-3 font-sans font-medium text-[var(--color-text-secondary)]">
+                <td className="py-2 px-2 sm:px-3 font-sans font-medium text-[var(--color-text-secondary)]">
                   p50 Latency
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {formatLatencyCell(baseline.metrics.p50LatencyMs)}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {formatLatencyCell(current.metrics.p50LatencyMs)}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {renderDelta(
                     Math.round(baseline.metrics.p50LatencyMs),
                     Math.round(current.metrics.p50LatencyMs),
@@ -568,16 +568,16 @@ export const ComparisonPanel = memo(function ComparisonPanel({
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-3 font-sans font-medium text-[var(--color-text-secondary)]">
+                <td className="py-2 px-2 sm:px-3 font-sans font-medium text-[var(--color-text-secondary)]">
                   p99 Latency
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {formatLatencyCell(baseline.metrics.p99LatencyMs)}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {formatLatencyCell(current.metrics.p99LatencyMs)}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {renderDelta(
                     Math.round(baseline.metrics.p99LatencyMs),
                     Math.round(current.metrics.p99LatencyMs),
@@ -587,32 +587,32 @@ export const ComparisonPanel = memo(function ComparisonPanel({
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-3 font-sans font-medium text-[var(--color-text-secondary)]">
+                <td className="py-2 px-2 sm:px-3 font-sans font-medium text-[var(--color-text-secondary)]">
                   Error Rate
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {baseErrRate !== null ? `${baseErrRate.toFixed(1)}%` : "—"}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {currErrRate !== null ? `${currErrRate.toFixed(1)}%` : "—"}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {baseErrRate !== null && currErrRate !== null
                     ? renderDelta(baseErrRate, currErrRate, "%", "lower-better")
                     : renderMissingDelta()}
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-3 font-sans font-medium text-[var(--color-text-secondary)]">
+                <td className="py-2 px-2 sm:px-3 font-sans font-medium text-[var(--color-text-secondary)]">
                   Throughput
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {formatThroughputCell(baseline.metrics.throughputRps)}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {formatThroughputCell(current.metrics.throughputRps)}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {renderDelta(
                     baseline.metrics.throughputRps,
                     current.metrics.throughputRps,
@@ -622,20 +622,20 @@ export const ComparisonPanel = memo(function ComparisonPanel({
                 </td>
               </tr>
               <tr>
-                <td className="py-2 px-3 font-sans font-medium text-[var(--color-text-secondary)]">
+                <td className="py-2 px-2 sm:px-3 font-sans font-medium text-[var(--color-text-secondary)]">
                   Succeeded / Total
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {baseOkFinite
                     ? `${baseline.metrics.successCount}/${baseline.metrics.totalRequests}`
                     : "—"}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {currOkFinite
                     ? `${current.metrics.successCount}/${current.metrics.totalRequests}`
                     : "—"}
                 </td>
-                <td className="py-2 px-3 text-right whitespace-nowrap">
+                <td className="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
                   {!baseOkFinite || !currOkFinite
                     ? renderMissingDelta()
                     : hasSameTotals
@@ -673,16 +673,16 @@ export const ComparisonPanel = memo(function ComparisonPanel({
 
                 return (
                   <tr key={key} className="bg-slate-50/40">
-                    <td className="py-1.5 px-3 font-sans text-[11px] text-[var(--color-text-secondary)]">
+                    <td className="py-1.5 px-2 sm:px-3 font-sans text-[11px] text-[var(--color-text-secondary)]">
                       {formatCustomMetricLabel(key)}
                     </td>
-                    <td className="py-1.5 px-3 text-right text-[11px] whitespace-nowrap">
+                    <td className="py-1.5 px-2 sm:px-3 text-right text-[11px] whitespace-nowrap">
                       {aEntry ? formatCustomMetricValue(aEntry) : "—"}
                     </td>
-                    <td className="py-1.5 px-3 text-right text-[11px] whitespace-nowrap">
+                    <td className="py-1.5 px-2 sm:px-3 text-right text-[11px] whitespace-nowrap">
                       {bEntry ? formatCustomMetricValue(bEntry) : "—"}
                     </td>
-                    <td className="py-1.5 px-3 text-right whitespace-nowrap">
+                    <td className="py-1.5 px-2 sm:px-3 text-right whitespace-nowrap">
                       {aVal !== undefined && bVal !== undefined
                         ? isBoolean
                           ? renderBooleanDelta(aVal, bVal, direction)

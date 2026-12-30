@@ -2,6 +2,7 @@ import { memo } from "react";
 import {
   BaseEdge,
   EdgeLabelRenderer,
+  Position,
   getSmoothStepPath,
   type EdgeProps,
 } from "@xyflow/react";
@@ -151,7 +152,9 @@ export const PacketEdge = memo(function PacketEdge({
 
   const dx = targetX - sourceX;
   const dy = Math.abs(targetY - sourceY);
-  const isSteppedFanOut = dy > 20 && dx > 105;
+  const isVerticalTarget =
+    targetPosition === Position.Top || targetPosition === Position.Bottom;
+  const isSteppedFanOut = !isVerticalTarget && dy > 20 && dx > 105;
   const bendX = isSteppedFanOut ? sourceX + dx * 0.24 : undefined;
 
   const [edgePath, rawLabelX, rawLabelY] = getSmoothStepPath({
@@ -168,7 +171,11 @@ export const PacketEdge = memo(function PacketEdge({
   let labelX: number;
   let labelY: number;
 
-  if (bendX !== undefined) {
+  if (isVerticalTarget && sourcePosition === Position.Right && dx > 72) {
+    const cornerInset = 24;
+    labelX = sourceX + Math.max(36, (dx - cornerInset) * 0.5);
+    labelY = sourceY;
+  } else if (bendX !== undefined) {
     const approachX = bendX + (targetX - bendX) * 0.48;
     const minApproachX = bendX + 26;
     const maxApproachX = targetX - 36;

@@ -144,7 +144,7 @@ export const MetricsPanel = memo(function MetricsPanel({
 
   return (
     <div className="bg-white/45">
-      <div className="flex items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 flex-wrap">
+      <div className="sdp-metrics-bar flex items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 flex-wrap">
         <div className="flex items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tabular-nums flex-wrap min-w-0">
           {isRunning && (
             <span className="flex items-center gap-1.5 text-[var(--color-accent)] font-sans font-semibold text-[10.5px]">
@@ -282,9 +282,11 @@ export const MetricsPanel = memo(function MetricsPanel({
                   ? "Less — show fewer custom metrics"
                   : `+${hiddenCustomCount} more custom metrics`
               }
-              className="min-h-11 lg:min-h-6 inline-flex items-center rounded-full border border-[var(--color-border-control)] bg-white/85 px-3 lg:px-2 py-1.5 lg:py-0.5 text-[11.5px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition-colors"
+              className="group min-h-11 -my-2.5 lg:min-h-6 lg:my-0 inline-flex items-center rounded-full focus-visible:outline-none"
             >
-              {showAllPills ? "Less" : `+${hiddenCustomCount} more`}
+              <span className="inline-flex items-center rounded-full border border-[var(--color-border-control)] bg-white/85 px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/50 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] transition-colors">
+                {showAllPills ? "Less" : `+${hiddenCustomCount} more`}
+              </span>
             </button>
           )}
         </div>

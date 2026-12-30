@@ -488,6 +488,8 @@ describe("responsive and polish invariants", () => {
     );
     expect(eventLogMarkup).toContain("flex items-center gap-1.5 min-w-0 max-w-full flex-wrap");
     expect(eventLogMarkup).not.toContain("flex items-center gap-1.5 shrink-0 flex-wrap");
+    expect(eventLogMarkup).toContain("[overflow-anchor:none]");
+    expect(eventLogMarkup).toContain('class="flex items-center gap-1.5 shrink-0"');
 
     const chartsMarkup = renderToStaticMarkup(
       createElement(MetricsCharts, {
@@ -499,6 +501,7 @@ describe("responsive and polish invariants", () => {
     );
     expect(chartsMarkup).toContain("text-[10px]");
     expect(chartsMarkup).not.toContain("text-[9px]");
+    expect(chartsMarkup).toContain("sm:col-span-2 xl:col-span-1");
 
     const shortcutsMarkup = renderToStaticMarkup(
       createElement(ShortcutsDialog, {

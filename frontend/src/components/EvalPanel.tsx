@@ -254,7 +254,7 @@ export const EvalPanel = memo(function EvalPanel({
         : evalAnnouncement;
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-3.5 animate-fade-in">
+    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 space-y-3.5 animate-panel-enter">
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {liveStatusText}
       </div>
@@ -450,7 +450,7 @@ export const EvalPanel = memo(function EvalPanel({
                     </h3>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 ml-auto">
                     <span className="font-mono text-[10px] text-[var(--color-text-tertiary)] tabular-nums">
                       {scenario.config.requestCount} req ·{" "}
                       {formatMetricNumber(scenario.config.requestsPerSecond)} rps

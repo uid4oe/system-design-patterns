@@ -2,7 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ErrorBoundary } from "../components/ErrorBoundary.tsx";
-import { safeHistoryUpdate } from "../App.tsx";
+import { resolveInitialScenarioSelection, safeHistoryUpdate } from "../App.tsx";
+import { decodeUrlState } from "../engine/url-state.ts";
 import { AppHeader } from "../components/AppHeader.tsx";
 import {
   TimelinePlaybackBar,
@@ -168,6 +169,27 @@ describe("safeHistoryUpdate resilience", () => {
     vi.stubGlobal("window", undefined);
     expect(safeHistoryUpdate("replaceState", "/?pattern=saga")).toBe(false);
   });
+
+  it("auto-selects signature scenario on bare URLs while preserving Defaults Share ?autorun=1 URLs", () => {
+    const validPatterns = ["saga", "cqrs", "circuit-breaker"];
+    const bareUrl = decodeUrlState("", validPatterns, getPatternMetadata);
+    const bareSel = resolveInitialScenarioSelection(bareUrl, true);
+    expect(bareSel.isAutoDefault).toBe(true);
+    expect(bareSel.presetId).toBe("saga-rollback-partition");
+    expect(bareSel.config).not.toBeNull();
+
+    const defaultsShareUrl = decodeUrlState(
+      "?pattern=saga&autorun=1",
+      validPatterns,
+      getPatternMetadata,
+    );
+    const defaultsShareSel = resolveInitialScenarioSelection(defaultsShareUrl, true);
+    expect(defaultsShareSel).toEqual({
+      presetId: null,
+      config: null,
+      isAutoDefault: false,
+    });
+  });
 });
 
 describe("EvalPanel isEvalResult runtime validator", () => {
@@ -330,6 +352,42 @@ describe("SSR ARIA landmarks, roles, Label-in-Name, and live-region contracts", 
     );
     expect(barMarkup).toContain('id="timeline-scrubber"');
     expect(barMarkup).toContain('data-timeline-scrubber="true"');
+    expect(barMarkup).toContain(">Play<");
+
+    const completedBarMarkup = renderToStaticMarkup(
+      createElement(TimelinePlaybackBar, {
+        cursor: 10,
+        totalSteps: 10,
+        isPlaying: false,
+        isComplete: true,
+        scrubberText: "Step 10 of 10",
+        onStepBack: () => {},
+        onPlay: () => {},
+        onPause: () => {},
+        onStepForward: () => {},
+        onReplay: () => {},
+        onSeek: () => {},
+      }),
+    );
+    expect(completedBarMarkup).toContain('aria-label="Play again — replay simulation from step 0"');
+    expect(completedBarMarkup).toContain(">Play again<");
+
+    const playingBarMarkup = renderToStaticMarkup(
+      createElement(TimelinePlaybackBar, {
+        cursor: 4,
+        totalSteps: 10,
+        isPlaying: true,
+        scrubberText: "Step 4 of 10",
+        onStepBack: () => {},
+        onPlay: () => {},
+        onPause: () => {},
+        onStepForward: () => {},
+        onReplay: () => {},
+        onSeek: () => {},
+      }),
+    );
+    expect(playingBarMarkup).toContain('aria-label="Pause playback"');
+    expect(playingBarMarkup).toContain(">Pause<");
   });
 
   it("renders FaultInjectionDrawer with numeric bounds, aria-labels, partition aria-pressed, and Done Label-in-Name", () => {

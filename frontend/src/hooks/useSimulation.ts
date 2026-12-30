@@ -292,6 +292,12 @@ export interface RunOptions {
   label?: string;
 }
 
+export interface HydrateOptions {
+  label?: string;
+  /** Target cursor after silent local hydration: `"end"` (default) or explicit step index. */
+  step?: "end" | number;
+}
+
 export interface UseSimulationResult {
   state: SimulationState;
   cursor: number;
@@ -299,9 +305,11 @@ export interface UseSimulationResult {
   isPlaying: boolean;
   isComputing: boolean;
   isComplete: boolean;
+  lastEngineMode: EngineMode | null;
   speed: PlaybackSpeed;
   latestSnapshot: RunSnapshot | null;
   run: (scenario: ScenarioConfig, options?: RunOptions) => Promise<void>;
+  hydrate: (scenario: ScenarioConfig, options?: HydrateOptions) => Promise<void>;
   reset: () => void;
   play: () => void;
   pause: () => void;
@@ -331,6 +339,7 @@ export function useSimulation(
   const eventsRunToken = eventsBundle.token;
 
   const [eventsPattern, setEventsPattern] = useState<string | null>(activePattern);
+  const [eventsEngineMode, setEventsEngineMode] = useState<EngineMode | null>(null);
   const [cursor, setCursor] = useState(0);
   const [isComputing, setIsComputing] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -407,6 +416,7 @@ export function useSimulation(
     cancelActive();
     setEventsState([], runTokenRef.current);
     setEventsPattern(activePattern);
+    setEventsEngineMode(null);
     setCursorState(0);
     setComputingState(false);
     setIsPlaying(false);
@@ -478,9 +488,14 @@ export function useSimulation(
       const controller = new AbortController();
       abortRef.current = controller;
 
+      const runMode: EngineMode =
+        effectiveMode === "browser" || import.meta.env.VITE_STANDALONE === "true"
+          ? "browser"
+          : "server";
       const label = describeScenarioRun(scenario, options?.label);
       setEventsState([], token);
       setEventsPattern(activePattern);
+      setEventsEngineMode(runMode);
       setCursorState(0);
       setTransportError(null);
       setLastScenario(scenario);
@@ -490,7 +505,7 @@ export function useSimulation(
       setComputingState(true);
       setIsPlaying(false);
 
-      if (effectiveMode === "browser" || import.meta.env.VITE_STANDALONE === "true") {
+      if (runMode === "browser") {
         try {
           await new Promise<void>((resolve) => {
             setTimeout(resolve, 0);
@@ -680,10 +695,66 @@ export function useSimulation(
     ],
   );
 
+  const hydrate = useCallback(
+    async (scenario: ScenarioConfig, options?: HydrateOptions) => {
+      if (!activePattern) return;
+
+      cancelActive();
+      setIsPlaying(false);
+      setComputingState(false);
+      const token = runTokenRef.current;
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const label = describeScenarioRun(scenario, options?.label);
+      const targetStep = options?.step ?? "end";
+
+      try {
+        const { events } = await runLocalSimulation(
+          activePattern,
+          scenario,
+          controller.signal,
+        );
+        if (runTokenRef.current !== token || controller.signal.aborted) return;
+
+        const nextCursor =
+          targetStep === "end"
+            ? events.length
+            : Number.isFinite(targetStep)
+              ? Math.max(0, Math.min(events.length, Math.floor(targetStep)))
+              : 0;
+
+        setEventsState(events, token);
+        setEventsPattern(activePattern);
+        setEventsEngineMode("browser");
+        setCursorState(nextCursor);
+        setComputingState(false);
+        setIsPlaying(false);
+        setTransportError(null);
+        setLastScenario(scenario);
+        setLastRunLabel(label);
+        setRunCounter((c) => c + 1);
+        setRunTimestamp(Date.now());
+      } catch (err) {
+        if (runTokenRef.current !== token || controller.signal.aborted) return;
+        setComputingState(false);
+        setIsPlaying(false);
+        setTransportError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [
+      activePattern,
+      cancelActive,
+      setEventsState,
+      setCursorState,
+      setComputingState,
+    ],
+  );
+
   const reset = useCallback(() => {
     cancelActive();
     setEventsState([], runTokenRef.current);
     setEventsPattern(activePattern);
+    setEventsEngineMode(null);
     setCursorState(0);
     setComputingState(false);
     setIsPlaying(false);
@@ -893,9 +964,11 @@ export function useSimulation(
       hasDoneEvent &&
       allEvents.length > 0 &&
       cursor >= allEvents.length,
+    lastEngineMode: matchesPattern ? eventsEngineMode : null,
     speed,
     latestSnapshot,
     run,
+    hydrate,
     reset,
     play,
     pause,

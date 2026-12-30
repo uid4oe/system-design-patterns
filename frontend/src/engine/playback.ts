@@ -643,7 +643,12 @@ function applyEventToAccumulator(
         } else if (existing.rawState === "closed") {
           node.state = "healthy";
           node.statusLabel = "CLOSED";
-        } else if (!(event.metrics.requestsHandled === 0 && existing.rawState === "idle")) {
+        } else if (
+          event.metrics.requestsHandled === 0 &&
+          (existing.rawState === "idle" || existing.rawState === "transient-error")
+        ) {
+          return true;
+        } else {
           node.state = "healthy";
           node.rawState = "healthy";
           node.statusLabel = "HEALTHY";

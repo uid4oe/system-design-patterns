@@ -410,6 +410,7 @@ export interface TimelinePlaybackBarProps {
   cursor: number;
   totalSteps: number;
   isPlaying: boolean;
+  isComplete?: boolean;
   scrubberText: string;
   onStepBack: () => void;
   onPlay: () => void;
@@ -423,6 +424,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
   cursor,
   totalSteps,
   isPlaying,
+  isComplete,
   scrubberText,
   onStepBack,
   onPlay,
@@ -431,9 +433,60 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
   onReplay,
   onSeek,
 }: TimelinePlaybackBarProps) {
+  const showPlayAgain =
+    isComplete ?? (totalSteps > 0 && cursor >= totalSteps && !isPlaying);
+
   return (
-    <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 border-t border-[var(--color-border-light)] bg-white/65 flex-wrap sm:flex-nowrap">
-      <div className="flex items-center gap-1 lg:gap-0.5">
+    <div className="sdp-timeline-bar shrink-0 flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 border-t border-[var(--color-border-light)] bg-white/70 flex-wrap sm:flex-nowrap">
+      <div className="flex items-center gap-1 lg:gap-1">
+        {showPlayAgain ? (
+          <button
+            type="button"
+            onClick={onReplay}
+            aria-label="Play again — replay simulation from step 0"
+            title="Play again from step 0 (Space or R)"
+            className="min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-white shadow-xs shadow-blue-500/20 hover:bg-blue-700 transition motion-safe:active:scale-[0.97] shrink-0"
+          >
+            <svg
+              className="h-3.5 w-3.5 lg:h-3 lg:w-3 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+            </svg>
+            <span>Play again</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={isPlaying ? onPause : onPlay}
+            aria-label={isPlaying ? "Pause playback" : "Play timeline"}
+            title={isPlaying ? "Pause (Space)" : "Play (Space)"}
+            className={`min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold transition motion-safe:active:scale-[0.97] shrink-0 ${
+              isPlaying
+                ? "border border-blue-200/90 bg-blue-50 text-[var(--color-accent)] hover:bg-blue-100/80"
+                : "bg-[var(--color-accent)] text-white shadow-xs shadow-blue-500/20 hover:bg-blue-700"
+            }`}
+          >
+            {isPlaying ? (
+              <>
+                <svg className="h-3.5 w-3.5 lg:h-3 lg:w-3 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" />
+                </svg>
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <PlayIcon filled className="h-3.5 w-3.5 lg:h-3 lg:w-3 shrink-0" />
+                <span>Play</span>
+              </>
+            )}
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onStepBack}
@@ -456,22 +509,6 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
 
         <button
           type="button"
-          onClick={isPlaying ? onPause : onPlay}
-          aria-label={isPlaying ? "Pause playback" : "Play timeline"}
-          title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-          className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-accent)] hover:bg-blue-50 transition motion-safe:active:scale-[0.94]"
-        >
-          {isPlaying ? (
-            <svg className="h-4 w-4 lg:h-3.5 lg:w-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" />
-            </svg>
-          ) : (
-            <PlayIcon filled className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
-          )}
-        </button>
-
-        <button
-          type="button"
           onClick={onStepForward}
           disabled={cursor >= totalSteps}
           aria-label="Step forward"
@@ -490,24 +527,26 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
           </svg>
         </button>
 
-        <button
-          type="button"
-          onClick={onReplay}
-          aria-label="Replay simulation"
-          title="Replay timeline from step 0 (R)"
-          className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-black/[0.05] transition motion-safe:active:scale-[0.94]"
-        >
-          <svg
-            className="h-4 w-4 lg:h-3.5 lg:w-3.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-            aria-hidden="true"
+        {!showPlayAgain && (
+          <button
+            type="button"
+            onClick={onReplay}
+            aria-label="Replay simulation"
+            title="Replay timeline from step 0 (R)"
+            className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-black/[0.05] transition motion-safe:active:scale-[0.94]"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
-          </svg>
-        </button>
+            <svg
+              className="h-4 w-4 lg:h-3.5 lg:w-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+            </svg>
+          </button>
+        )}
       </div>
 
       <div className="flex-1 min-w-[120px] flex items-center min-h-11 lg:min-h-7">

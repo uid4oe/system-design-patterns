@@ -632,6 +632,7 @@ export const ConfigCard = memo(function ConfigCard({
     if (patternChanged) {
       setFaultDrawerOpen(false);
     }
+    lastEmittedFormRef.current = hydratedForm;
     setForm(hydratedForm);
   }, [metadata, presetConfig, presetVersion]);
 
@@ -895,7 +896,7 @@ export const ConfigCard = memo(function ConfigCard({
           handleRun();
         }
       }}
-      className="relative px-3.5 py-2.5 space-y-2.5"
+      className="relative px-3.5 py-2.5 lg:py-2 space-y-2.5 lg:space-y-2"
     >
       {/* Top row: Load & Determinism + Run/Reset actions */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
@@ -1147,9 +1148,9 @@ export const ConfigCard = memo(function ConfigCard({
       {/* Dynamic Pattern Parameters */}
       {metadata && metadata.params.length > 0 && (
         <div
-          className={`pt-2 border-t border-[var(--color-border-light)] grid grid-cols-1 ${
+          className={`pt-2 lg:pt-1.5 border-t border-[var(--color-border-light)] grid grid-cols-1 ${
             metadata.params.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
-          } gap-x-5 gap-y-2.5 items-start`}
+          } gap-x-5 gap-y-2.5 lg:gap-y-1.5 items-start`}
         >
           {metadata.params.map((param, paramIndex) => {
             const inputId = `${baseId}-param-${param.key}`;

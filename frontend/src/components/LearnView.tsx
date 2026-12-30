@@ -133,6 +133,11 @@ function ScenarioCards({
               <button
                 type="button"
                 aria-pressed={isActive}
+                title={
+                  isActive && runStatus === "complete"
+                    ? `Replay "${s.label}" live from step 0`
+                    : `Load "${s.label}" scenario`
+                }
                 onClick={() => onTryScenario(s)}
                 disabled={isComputing}
                 className={`group w-full min-h-11 flex items-start gap-2.5 px-3 py-2.5 text-left transition-transform motion-safe:active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -275,7 +280,7 @@ function PatternContentView({
   return (
     <div className="h-full overflow-y-auto p-3.5 sm:p-4 custom-scrollbar">
       {/* Hero */}
-      <div className="mb-3.5 animate-fade-in">
+      <div className="mb-3.5 animate-panel-enter">
         <div className="flex items-center gap-2.5 mb-1.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-light)] text-[var(--color-accent)]">
             <PatternIcon name={presetGroup.name} className="h-5 w-5" />

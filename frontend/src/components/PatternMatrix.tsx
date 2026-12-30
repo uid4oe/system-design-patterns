@@ -170,7 +170,7 @@ export const PatternMatrix = memo(function PatternMatrix({
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar glass rounded-2xl p-4 sm:p-5 space-y-5 animate-fade-in">
+    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar glass rounded-2xl p-4 sm:p-5 space-y-5 animate-panel-enter">
       {/* Intro & Featured Guided Experiments */}
       <section aria-labelledby="overview-experiments-heading" className="space-y-3">
         <div>
@@ -241,7 +241,7 @@ export const PatternMatrix = memo(function PatternMatrix({
             </p>
           </div>
 
-          <div className="flex items-center w-full sm:w-72 rounded-xl bg-white/85 border border-[var(--color-border-control)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)] transition-colors">
+          <div className="flex items-center w-full sm:w-80 lg:w-72 rounded-xl bg-white/85 border border-[var(--color-border-control)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)] transition-colors">
             <div className="relative flex-1 min-w-0 flex items-center">
               <svg
                 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--color-text-tertiary)]"
@@ -267,7 +267,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                     setQuery("");
                   }
                 }}
-                placeholder="Search patterns, trade-offs..."
+                placeholder="Search patterns..."
                 aria-label="Search pattern comparison matrix"
                 className="w-full min-w-0 min-h-11 lg:min-h-0 bg-transparent pl-8 pr-2 py-2 lg:py-1.5 text-base lg:text-[12px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
               />

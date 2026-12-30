@@ -209,6 +209,34 @@ describe("url-state", () => {
     expect(decoded.autorun).toBe(true);
   });
 
+  it("encodes, decodes, and clamps explicit ?step=N deep links while omitting step when unset", () => {
+    const stepZero = decodeUrlState("?step=0", VALID_PATTERNS, getPatternMetadata);
+    expect(stepZero.pattern).toBe("saga");
+    expect(stepZero.step).toBe(0);
+    expect(encodeUrlState(stepZero, getPatternMetadata("saga"))).toBe("?pattern=saga&step=0");
+
+    const midStep = decodeUrlState(
+      "?pattern=cqrs&preset=async-projection-stale-reads&step=24",
+      VALID_PATTERNS,
+      getPatternMetadata,
+    );
+    expect(midStep.pattern).toBe("cqrs");
+    expect(midStep.presetId).toBe("async-projection-stale-reads");
+    expect(midStep.step).toBe(24);
+    const cqrsMeta = getPatternMetadata("cqrs");
+    const cqrsPreset = PATTERN_CONTENT["cqrs"]!.suggestedScenarios.find(
+      (s) => s.id === "async-projection-stale-reads",
+    )!;
+    const encodedMid = encodeUrlState(midStep, cqrsMeta, cqrsPreset);
+    expect(encodedMid).toBe("?pattern=cqrs&preset=async-projection-stale-reads&step=24");
+    expect(decodeUrlState(encodedMid, VALID_PATTERNS, getPatternMetadata)).toEqual(midStep);
+
+    expect(decodeUrlState("?step=-12", VALID_PATTERNS, getPatternMetadata).step).toBe(0);
+    expect(decodeUrlState("?step=999999", VALID_PATTERNS, getPatternMetadata).step).toBe(50000);
+    expect(decodeUrlState("?step=abc", VALID_PATTERNS, getPatternMetadata).step).toBeUndefined();
+    expect("step" in decodeUrlState("", VALID_PATTERNS, getPatternMetadata)).toBe(false);
+  });
+
   it.each(PER_PATTERN_CASES)(
     "round-trips full custom config, faults, and partitions for $pattern",
     (tc) => {

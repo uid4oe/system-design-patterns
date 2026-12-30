@@ -275,7 +275,7 @@ export const EventLog = memo(function EventLog({
       !(
         typeof window !== "undefined" &&
         window.innerWidth >= 1024 &&
-        window.innerHeight < 860
+        window.innerHeight < 960
       ),
   );
   const [filter, setFilter] = useState<EventFilter>("all");
@@ -286,6 +286,7 @@ export const EventLog = memo(function EventLog({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const filterButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pinnedToBottomRef = useRef(true);
+  const lastScrollTopRef = useRef(0);
   const prevEventsLengthRef = useRef(events.length);
   const prevFilteredLengthRef = useRef(0);
   const prevOpenRef = useRef(open);
@@ -367,10 +368,16 @@ export const EventLog = memo(function EventLog({
     if (!el) return;
     if (el.scrollHeight <= el.clientHeight + 2) {
       pinnedToBottomRef.current = true;
+      lastScrollTopRef.current = el.scrollTop;
       return;
     }
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    pinnedToBottomRef.current = distanceFromBottom < 24;
+    if (distanceFromBottom < 24) {
+      pinnedToBottomRef.current = true;
+    } else if (el.scrollTop < lastScrollTopRef.current) {
+      pinnedToBottomRef.current = false;
+    }
+    lastScrollTopRef.current = el.scrollTop;
   }, []);
 
   useEffect(() => {
@@ -402,6 +409,7 @@ export const EventLog = memo(function EventLog({
     const el = scrollContainerRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
+    lastScrollTopRef.current = el.scrollTop;
   }, [events.length, filtered.length, filter, query, open]);
 
   useEffect(() => {
@@ -499,12 +507,14 @@ export const EventLog = memo(function EventLog({
 
       {/* Header with collapse toggle, filters, search, export, or collapsed 1-line preview */}
       <div
-        className={`shrink-0 flex items-center justify-between gap-x-2 gap-y-1.5 px-3 py-1.5 bg-white/55 ${
+        className={`sdp-eventlog-bar shrink-0 flex items-center justify-between gap-x-2 gap-y-1.5 px-3 py-1.5 bg-white/55 ${
           open ? "flex-wrap border-b border-[var(--color-border-light)]" : ""
         }`}
       >
         <div
-          className={`flex items-center gap-1.5 min-w-0 flex-1 ${open ? "lg:flex-initial" : ""}`}
+          className={`flex items-center gap-1.5 ${
+            open ? "shrink-0" : "min-w-0 flex-1"
+          }`}
         >
           <button
             type="button"
@@ -603,7 +613,7 @@ export const EventLog = memo(function EventLog({
                   }}
                   placeholder="Filter node / req..."
                   aria-label="Search event log"
-                  className={`min-h-11 lg:min-h-0 w-36 sm:w-40 lg:w-32 rounded-md bg-[var(--color-surface-tertiary)] border border-[var(--color-border-control)] pl-2.5 lg:pl-2 py-2 lg:py-0.5 text-base lg:text-[10.5px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus-visible:outline-none focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors ${
+                  className={`min-h-11 lg:min-h-0 w-40 sm:w-44 lg:w-32 rounded-md bg-[var(--color-surface-tertiary)] border border-[var(--color-border-control)] pl-2.5 lg:pl-2 py-2 lg:py-0.5 text-base lg:text-[10.5px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus-visible:outline-none focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors ${
                     query.length > 0 ? "pr-11 lg:pr-5" : "pr-2.5 lg:pr-2"
                   }`}
                 />
@@ -665,7 +675,7 @@ export const EventLog = memo(function EventLog({
           <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className="max-h-[160px] lg:max-h-[72px] xl:max-h-[90px] overflow-y-auto custom-scrollbar px-3"
+            className="max-h-[160px] lg:max-h-[72px] overflow-y-auto [overflow-anchor:none] custom-scrollbar px-3"
           >
             <EventLogList
               visibleEvents={visibleEvents}
