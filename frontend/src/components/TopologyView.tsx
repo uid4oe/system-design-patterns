@@ -12,6 +12,7 @@ import {
 import {
   ReactFlow,
   Background,
+  BackgroundVariant,
   Controls,
   Handle,
   ReactFlowProvider,
@@ -134,9 +135,10 @@ const STATE_STYLES: Record<string, StateStyle> = {
 
 export const SIMULATION_NODE_WIDTH = 192;
 
-interface SimulationNodeData extends TopologyNode {
+export interface SimulationNodeData extends TopologyNode {
   isActiveTarget: boolean;
   isSelected: boolean;
+  isPartitionedTarget: boolean;
   reducedMotion: boolean;
   hasTargetHandle: boolean;
   hasTopTargetHandle: boolean;
@@ -150,7 +152,7 @@ function getStateStyle(state: string): StateStyle {
     : STATE_STYLES["idle"]!;
 }
 
-const SimulationNodeComponent = memo(function SimulationNodeComponent({
+export const SimulationNodeComponent = memo(function SimulationNodeComponent({
   data,
 }: NodeProps) {
   const nodeData = data as unknown as SimulationNodeData;
@@ -164,68 +166,48 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
   const isCompactBadge = Boolean(
     nodeData.statusLabel && nodeData.statusLabel.length > 9,
   );
+  const faultRingTone: "failed" | "fault" | undefined = isClient
+    ? undefined
+    : nodeData.state === "failed"
+      ? "failed"
+      : nodeData.statusLabel === "FAULT" || nodeData.isPartitionedTarget
+        ? "fault"
+        : undefined;
 
   return (
-    <div
-      className="sdp-node-card"
-      style={{
-        boxSizing: "border-box",
-        background: isClient ? "var(--node-client-bg)" : style.bg,
-        border: `1.75px solid ${isSelected ? "var(--node-selected-border)" : style.border}`,
-        borderRadius: isClient ? "9999px" : "0.75rem",
-        padding: isClient ? "0 14px" : isCompactBadge ? "7px 7px" : "7px 8px",
-        height: isClient ? 36 : undefined,
-        display: isClient ? "flex" : undefined,
-        alignItems: isClient ? "center" : undefined,
-        width: isClient ? undefined : SIMULATION_NODE_WIDTH,
-        minWidth: isClient ? 88 : SIMULATION_NODE_WIDTH,
-        fontFamily: "system-ui, -apple-system, sans-serif",
-        ...(isSelected
-          ? {
-              boxShadow: "var(--node-selected-shadow)",
-            }
-          : isTarget
+    <>
+      <div
+        className="sdp-node-card"
+        data-fault-ring={faultRingTone}
+        data-reduced-motion={nodeData.reducedMotion ? "true" : undefined}
+        style={{
+          boxSizing: "border-box",
+          background: isClient ? "var(--node-client-bg)" : style.bg,
+          border: `1.75px solid ${isSelected ? "var(--node-selected-border)" : style.border}`,
+          borderRadius: isClient ? "9999px" : "0.75rem",
+          padding: isClient ? "0 14px" : isCompactBadge ? "7px 7px" : "7px 8px",
+          height: isClient ? 36 : undefined,
+          display: isClient ? "flex" : undefined,
+          alignItems: isClient ? "center" : undefined,
+          width: isClient ? undefined : SIMULATION_NODE_WIDTH,
+          minWidth: isClient ? 88 : SIMULATION_NODE_WIDTH,
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          ...(isSelected
             ? {
-                boxShadow: `0 0 0 3px ${style.ring}, var(--node-card-shadow)`,
+                boxShadow: "var(--node-selected-shadow)",
               }
-            : {}),
-        transition: nodeData.reducedMotion
-          ? "none"
-          : "border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease",
-        ...(shouldScaleTarget ? { transform: "scale(1.03)" } : {}),
-        cursor: "pointer",
-      }}
-    >
-      {nodeData.hasTargetHandle && (
-        <Handle
-          type="target"
-          position={Position.Left}
-          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-      {nodeData.hasTopTargetHandle && (
-        <Handle
-          id="target-top"
-          type="target"
-          position={Position.Top}
-          style={{ background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-      {nodeData.hasBottomTargetHandle && (
-        <Handle
-          id="target-bottom"
-          type="target"
-          position={Position.Bottom}
-          style={{ background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-      {nodeData.hasSourceHandle && (
-        <Handle
-          type="source"
-          position={Position.Right}
-          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
+            : isTarget
+              ? {
+                  boxShadow: `0 0 0 3px ${style.ring}, var(--node-card-shadow)`,
+                }
+              : {}),
+          transition: nodeData.reducedMotion
+            ? "none"
+            : "border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease",
+          ...(shouldScaleTarget ? { transform: "scale(1.03)" } : {}),
+          cursor: "pointer",
+        }}
+      >
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: isCompactBadge ? 3 : 4, width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", gap: isCompactBadge ? 3 : 4, minWidth: 0 }}>
@@ -324,7 +306,39 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
           )}
         </div>
       )}
-    </div>
+      </div>
+
+      {nodeData.hasTargetHandle && (
+        <Handle
+          type="target"
+          position={Position.Left}
+          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasTopTargetHandle && (
+        <Handle
+          id="target-top"
+          type="target"
+          position={Position.Top}
+          style={{ background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasBottomTargetHandle && (
+        <Handle
+          id="target-bottom"
+          type="target"
+          position={Position.Bottom}
+          style={{ background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasSourceHandle && (
+        <Handle
+          type="source"
+          position={Position.Right}
+          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+    </>
   );
 });
 
@@ -356,6 +370,7 @@ function isSameFlowNode(
   pos: { x: number; y: number },
   isActiveTarget: boolean,
   isSelected: boolean,
+  isPartitionedTarget: boolean,
   reducedMotion: boolean,
   hasTargetHandle: boolean,
   hasTopTargetHandle: boolean,
@@ -376,6 +391,7 @@ function isSameFlowNode(
     prevData.statusLabel === tn.statusLabel &&
     prevData.isActiveTarget === isActiveTarget &&
     prevData.isSelected === isSelected &&
+    prevData.isPartitionedTarget === isPartitionedTarget &&
     prevData.reducedMotion === reducedMotion &&
     prevData.hasTargetHandle === hasTargetHandle &&
     prevData.hasTopTargetHandle === hasTopTargetHandle &&
@@ -924,12 +940,17 @@ function TopologyInner({
     const activeSet = new Set(activeNodeIds ?? []);
     const hasLeftIncoming = new Set<string>();
     const hasOutgoing = new Set<string>();
+    const partitionedTargets = new Set<string>();
+    const partitions = failureInjection?.partitions;
     for (const edge of edges) {
       const edgeKey = `${edge.from}->${edge.to}`;
       if (!edgeTargetHandles.handleByEdgeKey.has(edgeKey)) {
         hasLeftIncoming.add(edge.to);
       }
       hasOutgoing.add(edge.from);
+      if (isEdgePartitioned(edge.from, edge.to, partitions)) {
+        partitionedTargets.add(edge.to);
+      }
     }
 
     const prevById = prevFlowNodesRef.current.byId;
@@ -944,6 +965,7 @@ function TopologyInner({
         { x: 0, y: 0 };
       const isActiveTarget = activeSet.has(tn.id);
       const isSelected = selectedNodeId === tn.id;
+      const isPartitionedTarget = partitionedTargets.has(tn.id);
       const hasTargetHandle = hasLeftIncoming.has(tn.id);
       const hasTopTargetHandle = edgeTargetHandles.topHandleNodes.has(tn.id);
       const hasBottomTargetHandle = edgeTargetHandles.bottomHandleNodes.has(tn.id);
@@ -959,6 +981,7 @@ function TopologyInner({
           pos,
           isActiveTarget,
           isSelected,
+          isPartitionedTarget,
           reducedMotion,
           hasTargetHandle,
           hasTopTargetHandle,
@@ -987,6 +1010,7 @@ function TopologyInner({
           ...tn,
           isActiveTarget,
           isSelected,
+          isPartitionedTarget,
           reducedMotion,
           hasTargetHandle,
           hasTopTargetHandle,
@@ -1008,6 +1032,7 @@ function TopologyInner({
     nodes,
     edges,
     activeNodeIds,
+    failureInjection?.partitions,
     draggedPositions,
     defaultPositions,
     edgeTargetHandles,
@@ -1348,7 +1373,7 @@ function TopologyInner({
         ref={canvasRef}
         role="region"
         aria-label={`${patternName ?? "Pattern"} topology canvas`}
-        className={`relative flex-1 min-h-[296px] ${
+        className={`sdp-topology-canvas relative flex-1 min-h-[296px] ${
           isDockedInspectorOpen ? "sm:min-h-[168px]" : "sm:min-h-0"
         } overflow-hidden`}
         onPointerDownCapture={handlePointerDownCapture}
@@ -1398,7 +1423,21 @@ function TopologyInner({
               </defs>
             </svg>
 
-            <Background color="var(--topology-grid-dot)" gap={22} />
+            <Background
+              id={`${markerPrefix}-grid-minor`}
+              variant={BackgroundVariant.Dots}
+              color="var(--topology-grid-dot)"
+              gap={22}
+              size={1.25}
+            />
+            <Background
+              id={`${markerPrefix}-grid-major`}
+              variant={BackgroundVariant.Cross}
+              color="var(--topology-grid-major)"
+              gap={88}
+              size={4}
+              lineWidth={0.9}
+            />
             <Controls
               showInteractive={false}
               position="bottom-right"
@@ -1414,7 +1453,7 @@ function TopologyInner({
           <button
             type="button"
             onClick={handleResetLayout}
-            className="min-h-11 lg:min-h-6 inline-flex items-center absolute top-2 right-2 z-10 rounded-lg bg-[var(--color-surface-elevated)] backdrop-blur-sm border border-[var(--color-border-control)] px-3 lg:px-2 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] transition-colors"
+            className="min-h-11 lg:min-h-6 inline-flex items-center absolute top-2 right-2 z-10 rounded-lg bg-[var(--color-surface-elevated)] backdrop-blur-sm border border-[var(--color-border-control)] px-3 lg:px-2 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] transition motion-safe:active:scale-[0.98]"
           >
             Reset layout
           </button>

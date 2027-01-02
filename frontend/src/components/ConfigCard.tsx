@@ -1094,14 +1094,14 @@ export const ConfigCard = memo(function ConfigCard({
             type="submit"
             disabled={isComputing || !metadata}
             aria-label={isComputing ? "Running simulation" : "Run simulation"}
-            className="flex-1 lg:flex-initial min-h-11 lg:min-h-0 min-w-[80px] lg:min-w-[88px] inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 lg:px-3 py-2.5 lg:py-1.5 text-[13px] lg:text-[11.5px] font-semibold text-white hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed transition motion-safe:active:scale-[0.98]"
+            className="sdp-primary-btn flex-1 lg:flex-initial min-h-11 lg:min-h-0 min-w-[80px] lg:min-w-[88px] inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 lg:px-3 py-2.5 lg:py-1.5 text-[13px] lg:text-[11.5px] font-semibold text-white hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed transition motion-safe:active:scale-[0.98]"
           >
             {isComputing ? (
               <span className="flex items-center justify-center gap-1.5">
                 {reducedMotion ? (
-                  <span className="h-2 w-2 rounded-full bg-white/90" aria-hidden="true" />
+                  <span className="sdp-status-dot h-2 w-2 rounded-full bg-current opacity-90" aria-hidden="true" />
                 ) : (
-                  <span className="h-3 w-3 rounded-full border-[1.5px] border-white/30 border-t-white animate-spin-slow" aria-hidden="true" />
+                  <span className="sdp-spinner h-3 w-3 rounded-full border-[1.5px] border-current/30 border-t-current animate-spin-slow" aria-hidden="true" />
                 )}
                 Running
               </span>

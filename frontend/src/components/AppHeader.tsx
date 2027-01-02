@@ -74,7 +74,7 @@ export const AppHeader = memo(function AppHeader({
             title="Pattern Comparison Matrix (shortcut O)"
             className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] ${
               appView === "overview"
-                ? "bg-[var(--color-accent-solid)] text-white"
+                ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
                 : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             }`}
           >
@@ -87,7 +87,7 @@ export const AppHeader = memo(function AppHeader({
             title="Interactive Simulation Lab (shortcut O)"
             className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] ${
               appView === "lab"
-                ? "bg-[var(--color-accent-solid)] text-white"
+                ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
                 : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             }`}
           >
@@ -145,7 +145,7 @@ export const AppHeader = memo(function AppHeader({
               aria-pressed={effectiveMode === "browser"}
               className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] disabled:opacity-40 ${
                 effectiveMode === "browser"
-                  ? "bg-[var(--color-accent-solid)] text-white"
+                  ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
@@ -158,7 +158,7 @@ export const AppHeader = memo(function AppHeader({
               aria-pressed={effectiveMode === "server"}
               className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] disabled:opacity-40 ${
                 effectiveMode === "server"
-                  ? "bg-[var(--color-accent-solid)] text-white"
+                  ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >

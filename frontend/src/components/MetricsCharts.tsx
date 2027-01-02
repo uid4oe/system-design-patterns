@@ -28,37 +28,36 @@ export interface PrimarySeriesConfig {
   unit: string;
   asPercent?: boolean;
   color: string;
-  fill: string;
 }
 
 export const PRIMARY_SERIES_BY_PATTERN: Record<string, PrimarySeriesConfig[]> = {
   "rate-limiter": [
-    { key: "bucket_level", label: "Bucket Tokens", unit: "%", asPercent: true, color: "var(--chart-sky)", fill: "var(--chart-sky-fill)" },
-    { key: "accept_ratio", label: "Accept Ratio", unit: "%", asPercent: true, color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
+    { key: "bucket_level", label: "Bucket Tokens", unit: "%", asPercent: true, color: "var(--chart-sky)" },
+    { key: "accept_ratio", label: "Accept Ratio", unit: "%", asPercent: true, color: "var(--chart-emerald)" },
   ],
   bulkhead: [
-    { key: "pool-a_utilization", label: "Pool-A Utilization", unit: "%", asPercent: true, color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
-    { key: "pool-a_rejected", label: "Pool-A Rejections", unit: "", color: "var(--chart-red)", fill: "var(--chart-red-fill)" },
+    { key: "pool-a_utilization", label: "Pool-A Utilization", unit: "%", asPercent: true, color: "var(--chart-amber)" },
+    { key: "pool-a_rejected", label: "Pool-A Rejections", unit: "", color: "var(--chart-red)" },
   ],
   cqrs: [
-    { key: "projection_lag_ms", label: "Projection Lag", unit: "ms", color: "var(--chart-violet)", fill: "var(--chart-violet-fill)" },
-    { key: "stale_reads", label: "Stale Reads", unit: "", color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "projection_lag_ms", label: "Projection Lag", unit: "ms", color: "var(--chart-violet)" },
+    { key: "stale_reads", label: "Stale Reads", unit: "", color: "var(--chart-amber)" },
   ],
   "circuit-breaker": [
-    { key: "fast_fail_count", label: "Fast-Fail Rejections", unit: "", color: "var(--chart-red)", fill: "var(--chart-red-fill)" },
-    { key: "fast_fail_ratio", label: "Fast-Fail Ratio", unit: "%", asPercent: true, color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "fast_fail_count", label: "Fast-Fail Rejections", unit: "", color: "var(--chart-red)" },
+    { key: "fast_fail_ratio", label: "Fast-Fail Ratio", unit: "%", asPercent: true, color: "var(--chart-amber)" },
   ],
   "load-balancer": [
-    { key: "healthy_backends", label: "Healthy Backends", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
-    { key: "request_spread_stddev", label: "Spread StdDev", unit: "", color: "var(--chart-indigo)", fill: "var(--chart-indigo-fill)" },
+    { key: "healthy_backends", label: "Healthy Backends", unit: "", color: "var(--chart-emerald)" },
+    { key: "request_spread_stddev", label: "Spread StdDev", unit: "", color: "var(--chart-indigo)" },
   ],
   "pub-sub": [
-    { key: "fan_out_count", label: "Fan-Out Deliveries", unit: "", color: "var(--chart-blue)", fill: "var(--chart-blue-fill)" },
-    { key: "total_deliveries", label: "Total Deliveries", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
+    { key: "fan_out_count", label: "Fan-Out Deliveries", unit: "", color: "var(--chart-blue)" },
+    { key: "total_deliveries", label: "Total Deliveries", unit: "", color: "var(--chart-emerald)" },
   ],
   saga: [
-    { key: "completion_count", label: "Sagas Completed", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
-    { key: "rollback_count", label: "Sagas Rolled Back", unit: "", color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "completion_count", label: "Sagas Completed", unit: "", color: "var(--chart-emerald)" },
+    { key: "rollback_count", label: "Sagas Rolled Back", unit: "", color: "var(--chart-amber)" },
   ],
 };
 
@@ -201,7 +200,6 @@ export function pickPrimaryPatternSeries(
           label: key.replace(/[_-]/g, " "),
           unit: "",
           color: "var(--chart-indigo)",
-          fill: "var(--chart-indigo-fill)",
         },
         values,
       };
@@ -215,7 +213,7 @@ interface SeriesLine {
   label: string;
   values: number[];
   color: string;
-  fill?: string;
+  fill?: boolean;
   dashed?: boolean;
   maxOverride?: number;
 }
@@ -272,7 +270,8 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
   formatTooltip,
   className,
 }: InteractiveChartCardProps) {
-  const summaryId = `${useId()}-summary`;
+  const chartUid = useId().replace(/[^a-zA-Z0-9_-]/g, "-");
+  const summaryId = `${chartUid}-summary`;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [keyboardActiveIndex, setKeyboardActiveIndex] = useState<number | null>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -434,7 +433,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
 
   return (
     <div
-      className={`sdp-chart-card relative flex flex-col rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-chart)] px-2.5 py-1.5${
+      className={`sdp-chart-card relative flex flex-col rounded-lg bg-[var(--color-surface-chart)] px-2.5 py-1.5${
         className ? ` ${className}` : ""
       }`}
     >
@@ -516,6 +515,31 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
             className="w-full h-full block overflow-visible"
             aria-hidden="true"
           >
+            <defs>
+              {renderedSeries.map(({ series: s }, idx) =>
+                s.fill ? (
+                  <linearGradient
+                    key={`${s.label}-grad`}
+                    id={`${chartUid}-area-${idx}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor={s.color}
+                      className="sdp-chart-stop-top"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={s.color}
+                      className="sdp-chart-stop-bottom"
+                    />
+                  </linearGradient>
+                ) : null,
+              )}
+            </defs>
             <line
               x1={CHART_PAD_X}
               y1={CHART_MID_Y}
@@ -525,14 +549,19 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
               strokeDasharray="2 2"
               vectorEffect="non-scaling-stroke"
             />
-            {renderedSeries.map(({ series: s, line, area }) => (
+            {renderedSeries.map(({ series: s, line, area }, idx) => (
               <g key={s.label}>
-                {s.fill && <polygon points={area} fill={s.fill} />}
+                {s.fill && (
+                  <polygon
+                    points={area}
+                    fill={`url(#${chartUid}-area-${idx})`}
+                  />
+                )}
                 <polyline
                   points={line}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth={s.dashed ? 1.5 : 1.75}
+                  strokeWidth={s.dashed ? 1.5 : 1.85}
                   strokeDasharray={s.dashed ? "3 2" : undefined}
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -541,6 +570,35 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
               </g>
             ))}
           </svg>
+
+          {clampedIndex === null && pointCount > 0 && (
+            <>
+              {renderedSeries.map(({ series: s, maxVal }) => {
+                if (s.dashed) return null;
+                const rawVal = s.values[pointCount - 1] ?? 0;
+                const val = Number.isFinite(rawVal) ? rawVal : 0;
+                const yPx =
+                  CHART_PAD_TOP +
+                  CHART_INNER_H -
+                  (Math.max(0, val) / maxVal) * CHART_INNER_H;
+                const yPct = (yPx / CHART_HEIGHT) * 100;
+                const endXPct =
+                  ((CHART_WIDTH - CHART_PAD_X) / CHART_WIDTH) * 100;
+                return (
+                  <span
+                    key={`${s.label}-end-dot`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[1.5px] ring-[var(--chart-dot-ring)]"
+                    style={{
+                      left: `${endXPct}%`,
+                      top: `${yPct}%`,
+                      backgroundColor: s.color,
+                    }}
+                  />
+                );
+              })}
+            </>
+          )}
 
           {clampedIndex !== null && xPct !== null && (
             <>
@@ -561,7 +619,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
                   <span
                     key={`${s.label}-dot`}
                     aria-hidden="true"
-                    className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[var(--chart-dot-ring)]"
+                    className="sdp-chart-active-dot pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[var(--chart-dot-ring)]"
                     style={{
                       left: `${xPct}%`,
                       top: `${yPct}%`,
@@ -612,14 +670,14 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: "p99",
         values: p99Values,
         color: "var(--chart-amber)",
-        fill: "var(--chart-amber-fill)",
+        fill: true,
         maxOverride: latMax,
       },
       {
         label: "p50",
         values: p50Values,
         color: "var(--chart-emerald)",
-        fill: "var(--chart-emerald-fill)",
+        fill: true,
         maxOverride: latMax,
       },
     ];
@@ -640,7 +698,7 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: "throughput",
         values: rpsValues,
         color: "var(--chart-blue)",
-        fill: "var(--chart-blue-fill)",
+        fill: true,
         maxOverride: rpsMax,
       },
       {
@@ -672,7 +730,7 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: primary.config.label,
         values: primary.values,
         color: primary.config.color,
-        fill: primary.config.fill,
+        fill: true,
         maxOverride: primary.config.asPercent ? primaryMax : undefined,
       },
     ];

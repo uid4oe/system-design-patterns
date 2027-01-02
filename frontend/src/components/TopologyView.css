@@ -1,18 +1,23 @@
 /* ── React Flow Surface & Control Theme Bindings ────────────── */
 
+.react-flow__node .react-flow__handle {
+  z-index: 2;
+}
+
 .react-flow__controls {
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--color-border-strong);
   box-shadow: var(--surface-rim);
   background: var(--color-surface-elevated);
+  backdrop-filter: blur(12px) saturate(150%);
 }
 
 .react-flow__controls-button {
   background: var(--color-surface-elevated) !important;
   color: var(--color-text-secondary) !important;
   border-bottom: 1px solid var(--color-border) !important;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .react-flow__controls-button:last-child {
@@ -24,8 +29,30 @@
   color: var(--color-text-primary) !important;
 }
 
+.react-flow__controls-button:active {
+  transform: scale(0.94);
+}
+
 .react-flow__controls-button svg {
   fill: currentColor !important;
+}
+
+/* ── Living Topology Edge Flow ──────────────────────────────── */
+
+.sdp-edge-flow-comp {
+  animation: sdp-edge-flow-8 1.5s linear infinite;
+}
+
+.sdp-edge-flow-probe {
+  animation: sdp-edge-flow-7 1.7s linear infinite;
+}
+
+.sdp-edge-flow-error {
+  animation: sdp-edge-flow-10 2.1s linear infinite;
+}
+
+.sdp-edge-flow-active {
+  animation: sdp-edge-flow-12 0.85s linear infinite;
 }
 
 /* ── React Flow Focus Ring Delegation ───────────────────────── */
@@ -72,5 +99,59 @@
 
   .react-flow__controls-button:last-child {
     border-right: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdp-edge-flow-comp,
+  .sdp-edge-flow-probe,
+  .sdp-edge-flow-error,
+  .sdp-edge-flow-active {
+    animation: none !important;
+  }
+
+  .react-flow__controls-button:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .react-flow__controls {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .react-flow__controls-button {
+    background: ButtonFace !important;
+    color: ButtonText !important;
+    border-color: ButtonBorder !important;
+  }
+
+  .react-flow__controls-button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  .react-flow__edge-path {
+    stroke: CanvasText !important;
+  }
+
+  .react-flow marker path {
+    fill: CanvasText !important;
+    stroke: CanvasText !important;
+  }
+
+  .sdp-edge-flow-active {
+    display: none;
+  }
+
+  .sdp-edge-pill {
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    color: CanvasText !important;
+    box-shadow: none !important;
   }
 }

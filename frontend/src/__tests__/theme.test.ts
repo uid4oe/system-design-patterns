@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import vm from "node:vm";
 
@@ -219,6 +219,86 @@ const INDEX_CSS = readFileSync(
   resolve(FRONTEND_ROOT, "src/index.css"),
   "utf-8",
 );
+const TOPOLOGY_CSS = readFileSync(
+  resolve(FRONTEND_ROOT, "src/components/TopologyView.css"),
+  "utf-8",
+);
+
+function collectFrontendSourceFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "__tests__") continue;
+      results.push(...collectFrontendSourceFiles(full));
+    } else if (/\.(css|ts|tsx|html)$/.test(entry.name)) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function srgbToLinear(channel255: number): number {
+  const c = channel255 / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(rgb: [number, number, number]): number {
+  return (
+    0.2126 * srgbToLinear(rgb[0]) +
+    0.7152 * srgbToLinear(rgb[1]) +
+    0.0722 * srgbToLinear(rgb[2])
+  );
+}
+
+function contrastRatio(
+  a: [number, number, number],
+  b: [number, number, number],
+): number {
+  const l1 = relativeLuminance(a);
+  const l2 = relativeLuminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function compositeRgbaOver(
+  rgba: [number, number, number, number],
+  bg: [number, number, number],
+): [number, number, number] {
+  const [r, g, b, a] = rgba;
+  return [
+    r * a + bg[0] * (1 - a),
+    g * a + bg[1] * (1 - a),
+    b * a + bg[2] * (1 - a),
+  ];
+}
+
+function parseRgbaToken(css: string, blockAnchor: string, tokenName: string): [number, number, number, number] {
+  const start = css.indexOf(blockAnchor);
+  if (start === -1) throw new Error(`Missing block anchor: ${blockAnchor}`);
+  const slice = css.slice(start);
+  const re = new RegExp(
+    `${tokenName}\\s*:\\s*rgba\\(\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*\\)`,
+  );
+  const match = slice.match(re);
+  if (!match) throw new Error(`Missing rgba token ${tokenName} after ${blockAnchor}`);
+  return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+}
+
+function extractMediaBlock(css: string, mediaHeader: string): string {
+  const start = css.indexOf(mediaHeader);
+  if (start === -1) throw new Error(`Missing media block: ${mediaHeader}`);
+  const openBrace = css.indexOf("{", start);
+  if (openBrace === -1) throw new Error(`Unclosed media block: ${mediaHeader}`);
+  let depth = 0;
+  for (let i = openBrace; i < css.length; i++) {
+    if (css[i] === "{") depth += 1;
+    else if (css[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return css.slice(openBrace + 1, i);
+    }
+  }
+  throw new Error(`Unbalanced braces in media block: ${mediaHeader}`);
+}
 
 interface MockDomEnv {
   attributes: Record<string, string>;
@@ -477,11 +557,20 @@ describe("pre-paint theme-init.js script & CSP contracts", () => {
     expect(blockedLightEnv.metaContent).toBe("#faf9f7");
   });
 
-  it("preserves strict CSP in index.html (external /theme-init.js, zero inline scripts/styles, zero data: images)", () => {
+  it("preserves strict CSP in index.html and frontend source (external /theme-init.js, zero inline scripts/styles, zero data: URLs)", () => {
     expect(INDEX_HTML).toContain('<script src="/theme-init.js"></script>');
     expect(INDEX_HTML).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
     expect(INDEX_HTML).not.toMatch(/<style[\s>]/i);
-    expect(INDEX_HTML).not.toContain("data:image/");
+    expect(INDEX_HTML).not.toMatch(/data:/i);
+    expect(INDEX_CSS).not.toMatch(/url\(\s*['"]?data:/i);
+    expect(TOPOLOGY_CSS).not.toMatch(/url\(\s*['"]?data:/i);
+
+    for (const filePath of collectFrontendSourceFiles(resolve(FRONTEND_ROOT, "src"))) {
+      const content = readFileSync(filePath, "utf-8");
+      expect(content, `Unexpected data: URL in ${filePath}`).not.toMatch(
+        /url\(\s*['"]?data:|['"`]data:[a-z0-9.+-]+\//i,
+      );
+    }
 
     expect(INDEX_CSS).toContain("@custom-variant dark");
     expect(INDEX_CSS).toContain("#faf9f7");
@@ -491,6 +580,100 @@ describe("pre-paint theme-init.js script & CSP contracts", () => {
     expect(INDEX_CSS).toContain("--node-degraded-badge-text");
     expect(INDEX_CSS).toContain("--arch-edge-compensation-stroke");
     expect(INDEX_CSS).toContain("--chart-emerald");
+    expect(INDEX_CSS).not.toMatch(/--chart-[a-z-]+-fill/);
+  });
+
+  it("enforces WCAG 2.1 SC 1.4.11 >= 3:1 control border contrast in both Light and Dark themes", () => {
+    const lightBorder = parseRgbaToken(INDEX_CSS, ":root {", "--color-border-control");
+    const darkBorder = parseRgbaToken(
+      INDEX_CSS,
+      ':root[data-theme="dark"]',
+      "--color-border-control",
+    );
+
+    expect(lightBorder).toEqual([60, 58, 54, 0.56]);
+    expect(darkBorder).toEqual([255, 255, 255, 0.34]);
+
+    const lightTertiaryBg: [number, number, number] = [243, 241, 237];
+    const lightWhiteBg: [number, number, number] = [255, 255, 255];
+    expect(
+      contrastRatio(compositeRgbaOver(lightBorder, lightTertiaryBg), lightTertiaryBg),
+    ).toBeGreaterThanOrEqual(3.0);
+    expect(
+      contrastRatio(compositeRgbaOver(lightBorder, lightWhiteBg), lightWhiteBg),
+    ).toBeGreaterThanOrEqual(3.0);
+
+    const darkTertiaryBg: [number, number, number] = [24, 24, 30];
+    const darkInputBg: [number, number, number] = [19, 19, 25];
+    expect(
+      contrastRatio(compositeRgbaOver(darkBorder, darkTertiaryBg), darkTertiaryBg),
+    ).toBeGreaterThanOrEqual(3.1);
+    expect(
+      contrastRatio(compositeRgbaOver(darkBorder, darkInputBg), darkInputBg),
+    ).toBeGreaterThanOrEqual(3.1);
+  });
+
+  it("defines pure-CSS topology flow, handle z-index, craft cascade, reduced-motion, and forced-colors rules", () => {
+    expect(INDEX_CSS).toContain("@keyframes sdp-fault-breathe");
+    expect(INDEX_CSS).toContain("@keyframes sdp-edge-flow-8");
+    expect(INDEX_CSS).toContain("@keyframes sdp-edge-flow-10");
+    expect(INDEX_CSS).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(INDEX_CSS).toContain("@media (forced-colors: active)");
+    expect(INDEX_CSS).toContain(".sdp-dock");
+    expect(INDEX_CSS).toContain(".sdp-topology-canvas");
+    expect(INDEX_CSS).toMatch(
+      /\.sdp-dock-pill\s*\{[^}]*scale 0\.14s cubic-bezier\(0\.22, 1, 0\.36, 1\)/s,
+    );
+    expect(INDEX_CSS).toMatch(
+      /\.sdp-experiment-card-active:hover\s*\{[^}]*box-shadow:\s*var\(--surface-rim-card-active\);/s,
+    );
+    expect(INDEX_CSS).toMatch(
+      /\.sdp-chart-card\s*\{[^}]*border:\s*1px solid var\(--color-border-light\)/s,
+    );
+    expect(INDEX_CSS).toMatch(
+      /\.sdp-chart-card:hover\s*\{[^}]*border-color:\s*var\(--chart-card-hover-border\)/s,
+    );
+
+    expect(TOPOLOGY_CSS).toMatch(
+      /\.react-flow__node\s+\.react-flow__handle\s*\{[^}]*z-index:\s*2;/s,
+    );
+    expect(TOPOLOGY_CSS).toContain(".sdp-edge-flow-comp");
+    expect(TOPOLOGY_CSS).toContain(".sdp-edge-flow-error");
+    expect(TOPOLOGY_CSS).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(TOPOLOGY_CSS).toContain("@media (forced-colors: active)");
+
+    const indexForcedColors = extractMediaBlock(
+      INDEX_CSS,
+      "@media (forced-colors: active)",
+    );
+    expect(indexForcedColors).toContain(".sdp-primary-btn:not(:disabled)");
+    expect(indexForcedColors).not.toMatch(/^\s*\.sdp-primary-btn\s*,/m);
+    expect(indexForcedColors).toMatch(
+      /\.sdp-primary-btn:disabled[\s\S]*?\{[^}]*background-color:\s*ButtonFace;[^}]*color:\s*GrayText;[^}]*border-color:\s*GrayText;/s,
+    );
+    expect(indexForcedColors).toMatch(
+      /\.sdp-dock-pill-active:focus-visible[\s\S]*?\.sdp-primary-btn:focus-visible[\s\S]*?button\[role="radio"\]\[aria-checked="true"\]:focus-visible[\s\S]*?\{[^}]*outline:\s*2px solid CanvasText;[^}]*outline-offset:\s*2px;/s,
+    );
+    expect(indexForcedColors).toMatch(
+      /\.sdp-experiment-card\.overflow-hidden\s*>\s*button:focus-visible\s*\{[^}]*outline:\s*2px solid CanvasText;[^}]*outline-offset:\s*-3px;/s,
+    );
+    expect(indexForcedColors).toMatch(
+      /button\[role="tab"\]\[aria-selected="true"\]\s+\.sdp-tab-badge\s*\{[^}]*forced-color-adjust:\s*auto;/s,
+    );
+    expect(indexForcedColors).toMatch(
+      /\.sdp-spinner\s*\{[^}]*border-top-color:\s*currentColor;/s,
+    );
+
+    const topologyForcedColors = extractMediaBlock(
+      TOPOLOGY_CSS,
+      "@media (forced-colors: active)",
+    );
+    expect(topologyForcedColors).toMatch(
+      /\.react-flow__controls-button:focus-visible\s*\{[^}]*outline:\s*2px solid Highlight;[^}]*outline-offset:\s*-2px;/s,
+    );
+    expect(topologyForcedColors).toMatch(
+      /\.react-flow\s+marker\s+path\s*\{[^}]*fill:\s*CanvasText[^;]*;[^}]*stroke:\s*CanvasText[^;]*;/s,
+    );
   });
 });
 

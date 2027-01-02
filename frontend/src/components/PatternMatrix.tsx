@@ -189,7 +189,7 @@ export const PatternMatrix = memo(function PatternMatrix({
           {FEATURED_EXPERIMENTS.map(({ pattern, scenario }) => (
             <div
               key={scenario.id}
-              className="rounded-xl border border-[var(--color-border)] glass-card p-3.5 flex flex-col justify-between gap-3 hover:border-[var(--color-accent)]/45 hover:shadow-sm transition"
+              className="sdp-experiment-card rounded-xl border border-[var(--color-border)] glass-card p-3.5 flex flex-col justify-between gap-3 hover:border-[var(--color-accent)]/50"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
@@ -319,7 +319,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                 onKeyDown={(event) => handleCategoryKeyDown(event, index)}
                 className={`min-h-11 lg:min-h-7 rounded-xl border px-3.5 lg:px-3 py-2 lg:py-1 text-[12.5px] lg:text-[11.5px] font-semibold tabular-nums transition motion-safe:active:scale-[0.98] ${
                   active
-                    ? "border-transparent bg-[var(--color-accent-solid)] text-white"
+                    ? "sdp-primary-btn border-transparent bg-[var(--color-accent-solid)] text-white"
                     : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)]"
                 }`}
               >

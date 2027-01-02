@@ -50,6 +50,7 @@ interface Palette {
   pillText: string;
   pillShadow: string;
   dashArray?: string;
+  flowClass?: string;
 }
 
 function resolvePalette(data: PacketEdgeData): Palette {
@@ -63,6 +64,7 @@ function resolvePalette(data: PacketEdgeData): Palette {
       pillText: "var(--edge-error-pill-text)",
       pillShadow: "var(--edge-error-pill-shadow)",
       dashArray: "6 4",
+      flowClass: "sdp-edge-flow-error",
     };
   }
   if (data.kind === "compensation") {
@@ -75,6 +77,7 @@ function resolvePalette(data: PacketEdgeData): Palette {
       pillText: "var(--edge-comp-pill-text)",
       pillShadow: "var(--edge-comp-pill-shadow)",
       dashArray: "5 3",
+      flowClass: "sdp-edge-flow-comp",
     };
   }
   if (data.kind === "probe") {
@@ -87,6 +90,7 @@ function resolvePalette(data: PacketEdgeData): Palette {
       pillText: "var(--edge-probe-pill-text)",
       pillShadow: "var(--edge-probe-pill-shadow)",
       dashArray: "4 3",
+      flowClass: "sdp-edge-flow-probe",
     };
   }
   if (data.isFailed) {
@@ -99,6 +103,7 @@ function resolvePalette(data: PacketEdgeData): Palette {
       pillText: "var(--edge-error-pill-text)",
       pillShadow: "var(--edge-error-pill-shadow)",
       dashArray: "6 4",
+      flowClass: "sdp-edge-flow-error",
     };
   }
   if (data.isActive) {
@@ -238,6 +243,9 @@ export const PacketEdge = memo(function PacketEdge({
     (edgeData.markerId
       ? `url(#${edgeData.markerId})`
       : `url(#sdp-arrow-${palette.markerKey})`);
+  const edgeFlowClass = !edgeData.reducedMotion ? palette.flowClass : undefined;
+  const showActiveFlowOverlay =
+    edgeData.isActive && !edgeData.reducedMotion && !palette.dashArray;
 
   return (
     <>
@@ -245,19 +253,36 @@ export const PacketEdge = memo(function PacketEdge({
         id={id}
         path={edgePath}
         markerEnd={resolvedMarkerEnd}
+        className={edgeFlowClass}
         style={{
           stroke: palette.stroke,
           strokeWidth,
           strokeDasharray: palette.dashArray,
           opacity:
             edgeData.isFailed && !edgeData.isActive && !edgeData.partitioned
-              ? 0.8
+              ? 0.85
               : 1,
           transition: edgeData.reducedMotion
             ? "none"
             : "stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.25s ease",
         }}
       />
+
+      {showActiveFlowOverlay && (
+        <path
+          d={edgePath}
+          fill="none"
+          pointerEvents="none"
+          className="sdp-edge-flow-active"
+          style={{
+            stroke: "var(--edge-active-flow-highlight)",
+            strokeWidth: 1.5,
+            strokeDasharray: "5 7",
+            strokeLinecap: "round",
+            opacity: 0.72,
+          }}
+        />
+      )}
 
       {edgeData.isActive && !edgeData.reducedMotion && (
         <g pointerEvents="none">
@@ -305,7 +330,7 @@ export const PacketEdge = memo(function PacketEdge({
               whiteSpace: "nowrap",
               boxShadow: palette.pillShadow,
             }}
-            className="nodrag nopan"
+            className="sdp-edge-pill nodrag nopan"
           >
             {edgeData.partitioned ? (
               edgeData.requestCount > 0 ? (
