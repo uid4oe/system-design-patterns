@@ -9,11 +9,11 @@ import {
 import type { EdgeKind } from "../types.ts";
 
 export const EDGE_MARKERS = [
-  { key: "idle", fill: "#64748b" },
-  { key: "active", fill: "#2563eb" },
-  { key: "comp", fill: "#d97706" },
-  { key: "probe", fill: "#7c3aed" },
-  { key: "error", fill: "#b91c1c" },
+  { key: "idle", fill: "var(--edge-idle-stroke)" },
+  { key: "active", fill: "var(--edge-active-stroke)" },
+  { key: "comp", fill: "var(--edge-comp-stroke)" },
+  { key: "probe", fill: "var(--edge-probe-stroke)" },
+  { key: "error", fill: "var(--edge-error-stroke)" },
 ] as const;
 
 export type EdgeMarkerKey = (typeof EDGE_MARKERS)[number]["key"];
@@ -48,71 +48,78 @@ interface Palette {
   pillBg: string;
   pillBorder: string;
   pillText: string;
+  pillShadow: string;
   dashArray?: string;
 }
 
 function resolvePalette(data: PacketEdgeData): Palette {
   if (data.partitioned) {
     return {
-      stroke: "#dc2626",
-      packet: "#ef4444",
+      stroke: "var(--edge-error-stroke)",
+      packet: "var(--edge-error-packet)",
       markerKey: "error",
-      pillBg: "rgba(254, 242, 242, 0.98)",
-      pillBorder: "rgba(220, 38, 38, 0.45)",
-      pillText: "#991b1b",
+      pillBg: "var(--edge-error-pill-bg)",
+      pillBorder: "var(--edge-error-pill-border)",
+      pillText: "var(--edge-error-pill-text)",
+      pillShadow: "var(--edge-error-pill-shadow)",
       dashArray: "6 4",
     };
   }
   if (data.kind === "compensation") {
     return {
-      stroke: "#d97706",
-      packet: "#f59e0b",
+      stroke: "var(--edge-comp-stroke)",
+      packet: "var(--edge-comp-packet)",
       markerKey: "comp",
-      pillBg: "rgba(254, 243, 199, 0.98)",
-      pillBorder: "rgba(180, 83, 9, 0.45)",
-      pillText: "#92400e",
+      pillBg: "var(--edge-comp-pill-bg)",
+      pillBorder: "var(--edge-comp-pill-border)",
+      pillText: "var(--edge-comp-pill-text)",
+      pillShadow: "var(--edge-comp-pill-shadow)",
       dashArray: "5 3",
     };
   }
   if (data.kind === "probe") {
     return {
-      stroke: "#7c3aed",
-      packet: "#8b5cf6",
+      stroke: "var(--edge-probe-stroke)",
+      packet: "var(--edge-probe-packet)",
       markerKey: "probe",
-      pillBg: "rgba(237, 233, 254, 0.98)",
-      pillBorder: "rgba(109, 40, 217, 0.4)",
-      pillText: "#5b21b6",
+      pillBg: "var(--edge-probe-pill-bg)",
+      pillBorder: "var(--edge-probe-pill-border)",
+      pillText: "var(--edge-probe-pill-text)",
+      pillShadow: "var(--edge-probe-pill-shadow)",
       dashArray: "4 3",
     };
   }
   if (data.isFailed) {
     return {
-      stroke: "#b91c1c",
-      packet: "#ef4444",
+      stroke: "var(--edge-error-stroke)",
+      packet: "var(--edge-error-packet)",
       markerKey: "error",
-      pillBg: "rgba(254, 226, 226, 0.97)",
-      pillBorder: "rgba(185, 28, 28, 0.45)",
-      pillText: "#991b1b",
+      pillBg: "var(--edge-error-pill-bg)",
+      pillBorder: "var(--edge-error-pill-border)",
+      pillText: "var(--edge-error-pill-text)",
+      pillShadow: "var(--edge-error-pill-shadow)",
       dashArray: "6 4",
     };
   }
   if (data.isActive) {
     return {
-      stroke: "#2563eb",
-      packet: "#3b82f6",
+      stroke: "var(--edge-active-stroke)",
+      packet: "var(--edge-active-packet)",
       markerKey: "active",
-      pillBg: "rgba(219, 234, 254, 0.98)",
-      pillBorder: "rgba(37, 99, 235, 0.4)",
-      pillText: "#1e3a8a",
+      pillBg: "var(--edge-active-pill-bg)",
+      pillBorder: "var(--edge-active-pill-border)",
+      pillText: "var(--edge-active-pill-text)",
+      pillShadow: "var(--edge-active-pill-shadow)",
     };
   }
   return {
-    stroke: data.requestCount > 0 ? "#475569" : "#64748b",
-    packet: "#475569",
+    stroke: data.requestCount > 0 ? "var(--edge-idle-busy-stroke)" : "var(--edge-idle-stroke)",
+    packet: "var(--edge-idle-packet)",
     markerKey: "idle",
-    pillBg: "rgba(255, 255, 255, 0.94)",
-    pillBorder: "rgba(71, 85, 105, 0.45)",
-    pillText: "#334155",
+    pillBg: "var(--edge-idle-pill-bg)",
+    pillBorder: "var(--edge-idle-pill-border)",
+    pillText: "var(--edge-idle-pill-text)",
+    pillShadow: "var(--edge-idle-pill-shadow)",
     dashArray: data.requestCount > 0 ? undefined : "4 3",
   };
 }
@@ -263,8 +270,13 @@ export const PacketEdge = memo(function PacketEdge({
             keySplines="0.25 0.1 0.25 1"
             path={edgePath}
           />
-          <circle r={7.5} fill={palette.packet} opacity={0.24} />
-          <circle r={4.2} fill={palette.packet} stroke="#ffffff" strokeWidth={1.6} />
+          <circle r={7.5} fill={palette.packet} opacity={0.26} />
+          <circle
+            r={4.2}
+            fill={palette.packet}
+            stroke="var(--edge-packet-ring)"
+            strokeWidth={1.6}
+          />
         </g>
       )}
 
@@ -291,11 +303,7 @@ export const PacketEdge = memo(function PacketEdge({
               fontVariantNumeric: "tabular-nums",
               fontWeight: edgeData.isActive || edgeData.partitioned ? 700 : 600,
               whiteSpace: "nowrap",
-              boxShadow: edgeData.isActive
-                ? "0 1px 4px rgba(37, 99, 235, 0.18)"
-                : edgeData.partitioned
-                  ? "0 1px 3px rgba(220, 38, 38, 0.14)"
-                  : "0 1px 2px rgba(15, 23, 42, 0.06)",
+              boxShadow: palette.pillShadow,
             }}
             className="nodrag nopan"
           >

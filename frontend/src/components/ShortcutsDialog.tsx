@@ -109,7 +109,7 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-xs p-4 animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 dark:bg-black/65 backdrop-blur-xs p-4 animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -119,7 +119,7 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
         aria-labelledby="shortcuts-dialog-title"
         aria-describedby="shortcuts-dialog-subtitle"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto custom-scrollbar rounded-2xl glass-strong border border-[var(--color-border)] p-4 sm:p-5 shadow-xl space-y-3"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto custom-scrollbar rounded-2xl sdp-popover-surface border border-[var(--color-border-strong)] p-4 sm:p-5 space-y-3"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -141,13 +141,13 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
             type="button"
             onClick={onClose}
             aria-label="Close keyboard shortcuts"
-            className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 shrink-0 inline-flex items-center justify-center rounded-lg text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.05] transition motion-safe:active:scale-[0.95]"
+            className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 shrink-0 inline-flex items-center justify-center rounded-lg text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition motion-safe:active:scale-[0.95]"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border-control)] bg-slate-50/85 px-3 py-2">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border-control)] bg-[var(--color-surface-tertiary)] px-3 py-2">
           <div className="min-w-0">
             <span
               id="single-key-shortcuts-label"
@@ -168,8 +168,8 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
             className="group inline-flex min-h-11 min-w-11 lg:min-h-7 lg:min-w-0 items-center justify-end shrink-0 rounded-full focus-visible:outline-none"
           >
             <span
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] group-focus-visible:ring-offset-1 ${
-                shortcutsEnabled ? "bg-[var(--color-accent)]" : "bg-slate-500"
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] group-focus-visible:ring-offset-1 group-focus-visible:ring-offset-[var(--color-canvas)] ${
+                shortcutsEnabled ? "bg-[var(--color-accent-solid)]" : "bg-zinc-500 dark:bg-zinc-600"
               }`}
             >
               <span
@@ -199,7 +199,7 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
                   ) : (
                     <kbd
                       key={`${key}-${idx}`}
-                      className="rounded-md border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--color-text-primary)] shadow-2xs"
+                      className="rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-tertiary)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--color-text-primary)]"
                     >
                       {key}
                     </kbd>

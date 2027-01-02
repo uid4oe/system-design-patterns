@@ -80,48 +80,54 @@ interface StateStyle {
   dot: string;
   badgeBg: string;
   badgeText: string;
+  ring: string;
   glyph: string;
 }
 
 const STATE_STYLES: Record<string, StateStyle> = {
   idle: {
-    border: "#64748b",
-    bg: "rgba(248, 250, 252, 0.92)",
-    dot: "#64748b",
-    badgeBg: "rgba(148, 163, 184, 0.18)",
-    badgeText: "#334155",
+    border: "var(--node-idle-border)",
+    bg: "var(--node-idle-bg)",
+    dot: "var(--node-idle-dot)",
+    badgeBg: "var(--node-idle-badge-bg)",
+    badgeText: "var(--node-idle-badge-text)",
+    ring: "var(--node-idle-ring)",
     glyph: "○",
   },
   active: {
-    border: "#2563eb",
-    bg: "rgba(239, 246, 255, 0.92)",
-    dot: "#2563eb",
-    badgeBg: "rgba(37, 99, 235, 0.14)",
-    badgeText: "#1e40af",
+    border: "var(--node-active-border)",
+    bg: "var(--node-active-bg)",
+    dot: "var(--node-active-dot)",
+    badgeBg: "var(--node-active-badge-bg)",
+    badgeText: "var(--node-active-badge-text)",
+    ring: "var(--node-active-ring)",
     glyph: "●",
   },
   healthy: {
-    border: "#16a34a",
-    bg: "rgba(240, 253, 244, 0.92)",
-    dot: "#15803d",
-    badgeBg: "rgba(22, 163, 74, 0.14)",
-    badgeText: "#166534",
+    border: "var(--node-healthy-border)",
+    bg: "var(--node-healthy-bg)",
+    dot: "var(--node-healthy-dot)",
+    badgeBg: "var(--node-healthy-badge-bg)",
+    badgeText: "var(--node-healthy-badge-text)",
+    ring: "var(--node-healthy-ring)",
     glyph: "✓",
   },
   degraded: {
-    border: "#d97706",
-    bg: "rgba(255, 251, 235, 0.95)",
-    dot: "#b45309",
-    badgeBg: "rgba(217, 119, 6, 0.18)",
-    badgeText: "#92400e",
+    border: "var(--node-degraded-border)",
+    bg: "var(--node-degraded-bg)",
+    dot: "var(--node-degraded-dot)",
+    badgeBg: "var(--node-degraded-badge-bg)",
+    badgeText: "var(--node-degraded-badge-text)",
+    ring: "var(--node-degraded-ring)",
     glyph: "!",
   },
   failed: {
-    border: "#dc2626",
-    bg: "rgba(254, 242, 242, 0.95)",
-    dot: "#b91c1c",
-    badgeBg: "rgba(220, 38, 38, 0.16)",
-    badgeText: "#991b1b",
+    border: "var(--node-failed-border)",
+    bg: "var(--node-failed-bg)",
+    dot: "var(--node-failed-dot)",
+    badgeBg: "var(--node-failed-badge-bg)",
+    badgeText: "var(--node-failed-badge-text)",
+    ring: "var(--node-failed-ring)",
     glyph: "✕",
   },
 };
@@ -164,8 +170,8 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
       className="sdp-node-card"
       style={{
         boxSizing: "border-box",
-        background: isClient ? "rgba(241, 245, 249, 0.95)" : style.bg,
-        border: `1.75px solid ${isSelected ? "#2563eb" : style.border}`,
+        background: isClient ? "var(--node-client-bg)" : style.bg,
+        border: `1.75px solid ${isSelected ? "var(--node-selected-border)" : style.border}`,
         borderRadius: isClient ? "9999px" : "0.75rem",
         padding: isClient ? "0 14px" : isCompactBadge ? "7px 7px" : "7px 8px",
         height: isClient ? 36 : undefined,
@@ -176,12 +182,11 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
         fontFamily: "system-ui, -apple-system, sans-serif",
         ...(isSelected
           ? {
-              boxShadow:
-                "inset 0 0 0 0.75px #2563eb, 0 0 0 4px rgba(37, 99, 235, 0.22), 0 4px 14px rgba(15, 23, 42, 0.08)",
+              boxShadow: "var(--node-selected-shadow)",
             }
           : isTarget
             ? {
-                boxShadow: `0 0 0 3px ${style.border}33, 0 2px 10px rgba(15, 23, 42, 0.06)`,
+                boxShadow: `0 0 0 3px ${style.ring}, var(--node-card-shadow)`,
               }
             : {}),
         transition: nodeData.reducedMotion
@@ -249,7 +254,7 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               fontSize: isCompactBadge ? 10.5 : 11,
               fontWeight: 600,
-              color: "#0f172a",
+              color: "var(--color-text-primary)",
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -283,7 +288,7 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
           title={nodeData.role}
           style={{
             fontSize: 10,
-            color: "#475569",
+            color: "var(--color-text-tertiary)",
             fontWeight: 500,
             marginTop: 2,
             whiteSpace: "nowrap",
@@ -300,20 +305,20 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
           style={{
             marginTop: 5,
             paddingTop: 4,
-            borderTop: "1px solid rgba(148, 163, 184, 0.2)",
+            borderTop: "1px solid var(--color-border)",
             display: "flex",
             gap: 5,
             fontSize: 10,
             fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
             fontVariantNumeric: "tabular-nums",
             whiteSpace: "nowrap",
-            color: "#334155",
+            color: "var(--color-text-secondary)",
           }}
         >
           <span>{nodeData.metrics.requests} req</span>
           <span>{Math.round(nodeData.metrics.avgLatencyMs)}ms</span>
           {nodeData.metrics.errors > 0 && (
-            <span style={{ color: "#b91c1c", fontWeight: 600 }}>
+            <span style={{ color: "var(--color-danger-text)", fontWeight: 600 }}>
               {nodeData.metrics.errors} err
             </span>
           )}
@@ -329,12 +334,6 @@ const edgeTypes = { packet: PacketEdge };
 const REACT_FLOW_PRO_OPTIONS = { hideAttribution: true } as const;
 const REACT_FLOW_STYLE = { background: "transparent" } as const;
 const DEFS_SVG_STYLE = { position: "absolute" } as const;
-const CONTROLS_STYLE = {
-  boxShadow: "0 2px 8px rgba(15, 23, 42, 0.08)",
-  borderRadius: 10,
-  overflow: "hidden",
-  border: "1px solid rgba(148, 163, 184, 0.2)",
-} as const;
 
 const CLIENT_Y_OFFSET = 12;
 
@@ -1399,7 +1398,7 @@ function TopologyInner({
               </defs>
             </svg>
 
-            <Background color="rgba(148, 163, 184, 0.14)" gap={22} />
+            <Background color="var(--topology-grid-dot)" gap={22} />
             <Controls
               showInteractive={false}
               position="bottom-right"
@@ -1407,7 +1406,6 @@ function TopologyInner({
               onZoomIn={handleZoomControl}
               onZoomOut={handleZoomControl}
               onFitView={handleControlsFitView}
-              style={CONTROLS_STYLE}
             />
           </ReactFlow>
         </div>
@@ -1416,14 +1414,14 @@ function TopologyInner({
           <button
             type="button"
             onClick={handleResetLayout}
-            className="min-h-11 lg:min-h-6 inline-flex items-center absolute top-2 right-2 z-10 rounded-lg bg-white/90 backdrop-blur-sm border border-[var(--color-border-control)] px-3 lg:px-2 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white transition-colors shadow-xs"
+            className="min-h-11 lg:min-h-6 inline-flex items-center absolute top-2 right-2 z-10 rounded-lg bg-[var(--color-surface-elevated)] backdrop-blur-sm border border-[var(--color-border-control)] px-3 lg:px-2 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] transition-colors"
           >
             Reset layout
           </button>
         )}
 
         {showCanvasCaption && (
-          <div className="hidden sm:flex items-center gap-1.5 pointer-events-none absolute top-2 left-2.5 z-10 max-w-[calc(100%-9rem)] rounded-md bg-white/85 backdrop-blur-xs border border-[var(--color-border-light)] px-2 py-0.5 text-[10px] text-[var(--color-text-tertiary)]">
+          <div className="hidden sm:flex items-center gap-1.5 pointer-events-none absolute top-2 left-2.5 z-10 max-w-[calc(100%-9rem)] rounded-md bg-[var(--color-surface-elevated)] backdrop-blur-xs border border-[var(--color-border)] px-2 py-0.5 text-[10px] text-[var(--color-text-tertiary)]">
             {activeScenarioLabel ? (
               <>
                 <span className="font-semibold text-[var(--color-text-secondary)] truncate">
@@ -1445,9 +1443,9 @@ function TopologyInner({
           role="region"
           aria-label={`Node inspector for ${selectedNode.id}`}
           data-dismissible-overlay="true"
-          className={`relative shrink-0 w-full border-t border-[var(--color-border)] bg-white/95 backdrop-blur-md px-3 py-2.5 animate-fade-in ${
+          className={`relative shrink-0 w-full border-t border-[var(--color-border)] sdp-popover-surface backdrop-blur-md px-3 py-2.5 animate-fade-in ${
             shouldFloatInspector
-              ? "sm:absolute sm:bottom-2 sm:left-2 sm:z-20 sm:w-[min(312px,calc(100%-3.5rem))] sm:max-h-[calc(100%-1rem)] sm:overflow-y-auto custom-scrollbar sm:rounded-xl sm:border sm:shadow-lg sm:py-2"
+              ? "sm:absolute sm:bottom-2 sm:left-2 sm:z-20 sm:w-[min(312px,calc(100%-3.5rem))] sm:max-h-[calc(100%-1rem)] sm:overflow-y-auto custom-scrollbar sm:rounded-xl sm:border sm:py-2"
               : "sm:py-2"
           }`}
         >
@@ -1483,7 +1481,7 @@ function TopologyInner({
               type="button"
               onClick={() => closeInspectorWithFocusReturn(selectedNode.id)}
               aria-label="Close node inspector"
-              className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 inline-flex items-center justify-center shrink-0 rounded-md p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04] transition-colors"
+              className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 inline-flex items-center justify-center shrink-0 rounded-md p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
             >
               <CloseIcon />
             </button>
@@ -1492,19 +1490,19 @@ function TopologyInner({
           {hasArmedFaults && (
             <div className="mt-1.5 flex items-center gap-1 flex-wrap">
               {selectedNodeFaults.failRate > 0 && (
-                <span className="rounded-md border border-red-200/90 bg-red-50 px-1.5 py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold tabular-nums text-red-800">
+                <span className="rounded-md border border-red-200/90 dark:border-red-500/35 bg-red-50 dark:bg-red-950/65 px-1.5 py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold tabular-nums text-red-800 dark:text-red-200">
                   {currentFailPct}% fail
                 </span>
               )}
               {selectedNodeFaults.latOverride > 0 && (
-                <span className="rounded-md border border-amber-200/90 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold tabular-nums text-amber-900">
+                <span className="rounded-md border border-amber-200/90 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/65 px-1.5 py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold tabular-nums text-amber-900 dark:text-amber-200">
                   {selectedNodeFaults.latOverride}ms override
                 </span>
               )}
               {selectedNodeFaults.partitionPeers.map((peer) => (
                 <span
                   key={peer}
-                  className="rounded-md border border-red-200/90 bg-red-50 px-1.5 py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold text-red-800"
+                  className="rounded-md border border-red-200/90 dark:border-red-500/35 bg-red-50 dark:bg-red-950/65 px-1.5 py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold text-red-800 dark:text-red-200"
                 >
                   partitioned ↔ {peer}
                 </span>
@@ -1546,9 +1544,9 @@ function TopologyInner({
                       className={`min-h-11 min-w-11 lg:min-h-6 lg:min-w-0 inline-flex items-center justify-center rounded-md border px-3 lg:px-2 py-2 lg:py-0.5 font-mono text-[12px] lg:text-[10px] font-semibold tabular-nums transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed ${
                         isActiveRate
                           ? pct === 0
-                            ? "border-slate-300 bg-slate-800 text-white"
-                            : "border-red-300 bg-red-600 text-white"
-                          : "border-[var(--color-border-control)] bg-white/90 text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                            ? "border-zinc-800 bg-zinc-900 text-white dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950"
+                            : "border-red-500 bg-red-600 text-white"
+                          : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                       }`}
                     >
                       {pct}%
@@ -1560,7 +1558,7 @@ function TopologyInner({
           )}
 
           {selectedNode.metrics && (
-            <div className="mt-1.5 flex items-center gap-3 flex-wrap rounded-md bg-slate-50/90 border border-[var(--color-border-light)] px-2 py-1 font-mono text-[10.5px] sm:text-[10px] tabular-nums text-[var(--color-text-secondary)]">
+            <div className="mt-1.5 flex items-center gap-3 flex-wrap rounded-md bg-[var(--color-surface-tertiary)] border border-[var(--color-border-light)] px-2 py-1 font-mono text-[10.5px] sm:text-[10px] tabular-nums text-[var(--color-text-secondary)]">
               <span>
                 <strong className="font-semibold text-[var(--color-text-primary)]">
                   {selectedNode.metrics.requests}
@@ -1576,8 +1574,8 @@ function TopologyInner({
               <span
                 className={
                   selectedNode.metrics.errors > 0
-                    ? "text-red-700 font-semibold"
-                    : "text-emerald-700 font-semibold"
+                    ? "text-red-700 dark:text-red-400 font-semibold"
+                    : "text-emerald-700 dark:text-emerald-400 font-semibold"
                 }
               >
                 {selectedNode.metrics.errors} err

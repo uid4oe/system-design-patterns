@@ -85,12 +85,12 @@ export function computeMetricDelta(
 
 function sentimentBadgeClass(sentiment: "better" | "worse" | "neutral"): string {
   if (sentiment === "better") {
-    return "bg-emerald-50 text-emerald-800 border border-emerald-200/90";
+    return "bg-emerald-50 text-emerald-800 border border-emerald-200/90 dark:bg-emerald-950/65 dark:text-emerald-200 dark:border-emerald-500/35";
   }
   if (sentiment === "worse") {
-    return "bg-red-50 text-red-800 border border-red-200/90";
+    return "bg-red-50 text-red-800 border border-red-200/90 dark:bg-red-950/65 dark:text-red-200 dark:border-red-500/35";
   }
-  return "bg-slate-100 text-slate-700 border border-slate-200/90";
+  return "bg-[var(--color-surface-pill)] text-[var(--color-text-secondary)] border border-[var(--color-border-strong)]";
 }
 
 function renderMissingDelta(): React.ReactNode {
@@ -110,7 +110,7 @@ function renderDelta(
   const magnitude = formatDeltaMagnitude(Math.abs(diff));
   if (diff === 0 || magnitude === "0") {
     return (
-      <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono tabular-nums text-slate-600">
+      <span className="rounded-full bg-[var(--color-surface-pill)] px-1.5 py-0.5 text-[10px] font-mono tabular-nums text-[var(--color-text-secondary)]">
         0{unit}
       </span>
     );
@@ -143,7 +143,7 @@ function renderBooleanDelta(
   const boolB = b >= 1 ? 1 : 0;
   if (boolA === boolB) {
     return (
-      <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-sans font-medium text-slate-600">
+      <span className="rounded-full bg-[var(--color-surface-pill)] px-1.5 py-0.5 text-[10px] font-sans font-medium text-[var(--color-text-secondary)]">
         Same
       </span>
     );
@@ -345,7 +345,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
             <button
               type="button"
               onClick={handleCancelCompare}
-              className="min-h-11 lg:min-h-7 rounded-xl border border-red-200 bg-red-50/80 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-red-700 hover:bg-red-100/80 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-7 rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50/80 dark:bg-red-950/65 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-red-700 dark:text-red-300 hover:bg-red-100/80 dark:hover:bg-red-950/90 transition motion-safe:active:scale-[0.98]"
             >
               Cancel
             </button>
@@ -355,7 +355,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
               type="button"
               onClick={handlePinCurrentClick}
               disabled={runningPresets}
-              className="min-h-11 lg:min-h-7 rounded-xl border border-[var(--color-border-control)] bg-white/85 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-7 rounded-xl border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
             >
               Pin B as Baseline A
             </button>
@@ -365,7 +365,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
               type="button"
               onClick={handleSwapClick}
               disabled={runningPresets}
-              className="min-h-11 lg:min-h-7 rounded-xl border border-[var(--color-border-control)] bg-white/85 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-slate-400 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-7 rounded-xl border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
             >
               Swap A ↔ B
             </button>
@@ -375,7 +375,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
               type="button"
               onClick={handleClearBaselineClick}
               disabled={runningPresets}
-              className="min-h-11 lg:min-h-7 rounded-xl px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-tertiary)] hover:text-red-700 hover:bg-red-50/70 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-7 rounded-xl px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-tertiary)] hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50/70 dark:hover:bg-red-500/15 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
             >
               Clear A
             </button>
@@ -388,10 +388,10 @@ export const ComparisonPanel = memo(function ComparisonPanel({
                 disabled={runningPresets}
                 className={`min-h-11 lg:min-h-7 inline-flex items-center gap-1 rounded-xl border px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium disabled:opacity-40 transition motion-safe:active:scale-[0.98] ${
                   copyFeedback === "copied"
-                    ? "border-emerald-300 bg-emerald-50/85 text-emerald-800"
+                    ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/85 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
                     : copyFeedback === "failed"
-                      ? "border-amber-300 bg-amber-50/90 text-amber-900"
-                      : "border-[var(--color-border-control)] bg-white/85 text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
+                      ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/90 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200"
+                      : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
                 }`}
               >
                 {copyFeedback === "copied" && (
@@ -409,7 +409,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
                 type="button"
                 onClick={handleExportJson}
                 disabled={runningPresets}
-                className="min-h-11 lg:min-h-7 rounded-xl border border-[var(--color-border-control)] bg-white/85 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-slate-400 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
+                className="min-h-11 lg:min-h-7 rounded-xl border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
               >
                 Export JSON
               </button>
@@ -422,7 +422,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
       {compareError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] text-red-800"
+          className="rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50 dark:bg-red-950/60 px-3 py-2 text-[11.5px] text-red-800 dark:text-red-200"
         >
           {compareError}
         </div>
@@ -430,9 +430,9 @@ export const ComparisonPanel = memo(function ComparisonPanel({
 
       {/* Run cards A & B */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div className="rounded-xl border border-blue-200/80 bg-blue-50/45 p-3">
+        <div className="rounded-xl border border-blue-200/80 dark:border-blue-400/25 bg-blue-50/45 dark:bg-blue-500/10 p-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-800">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300">
               <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[10px]">
                 A
               </span>
@@ -460,9 +460,9 @@ export const ComparisonPanel = memo(function ComparisonPanel({
           )}
         </div>
 
-        <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/45 p-3">
+        <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-400/25 bg-indigo-50/45 dark:bg-indigo-500/10 p-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
               <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px]">
                 B
               </span>
@@ -497,7 +497,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
           <div
             role="region"
             aria-label="Configuration differences between Baseline A and Current B"
-            className="rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-2 flex items-center gap-1.5 flex-wrap"
+            className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-tertiary)] px-3 py-2 flex items-center gap-1.5 flex-wrap"
           >
             <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)] mr-0.5">
               Diff
@@ -505,7 +505,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
             {configDiffs.map((diff) => (
               <span
                 key={diff.label}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200/90 bg-white px-2 py-0.5 text-[10.5px] font-mono tabular-nums text-[var(--color-text-secondary)]"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[10.5px] font-mono tabular-nums text-[var(--color-text-secondary)]"
               >
                 <span className="font-sans font-medium text-[var(--color-text-tertiary)]">
                   {diff.label}:
@@ -523,7 +523,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
         ) : (
           <div
             role="status"
-            className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900"
+            className="rounded-xl border border-amber-200/80 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/55 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200"
           >
             Baseline A and Current B use identical parameters — adjust settings or faults in Simulate and run again to compare.
           </div>
@@ -536,11 +536,11 @@ export const ComparisonPanel = memo(function ComparisonPanel({
           tabIndex={0}
           role="region"
           aria-label="Metric comparison table"
-          className="rounded-xl border border-[var(--color-border-light)] bg-white/80 overflow-x-auto focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] focus-visible:outline-offset-1"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-card)] overflow-x-auto focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] focus-visible:outline-offset-1"
         >
           <table className="w-full text-[11px] sm:text-[11.5px]">
             <thead>
-              <tr className="border-b border-[var(--color-border-light)] bg-slate-50/90 text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">
+              <tr className="border-b border-[var(--color-border-light)] bg-[var(--color-surface-table-head)] text-[10px] uppercase tracking-wider text-[var(--color-text-tertiary)]">
                 <th scope="col" className="text-left py-2 px-2 sm:px-3 font-semibold">Metric</th>
                 <th scope="col" className="text-right py-2 px-2 sm:px-3 font-semibold whitespace-nowrap">Baseline (A)</th>
                 <th scope="col" className="text-right py-2 px-2 sm:px-3 font-semibold whitespace-nowrap">Current (B)</th>
@@ -672,7 +672,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
                 const isBoolean = unit === "boolean";
 
                 return (
-                  <tr key={key} className="bg-slate-50/40">
+                  <tr key={key} className="bg-[var(--color-surface-table-stripe)]">
                     <td className="py-1.5 px-2 sm:px-3 font-sans text-[11px] text-[var(--color-text-secondary)]">
                       {formatCustomMetricLabel(key)}
                     </td>
@@ -709,7 +709,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
           </table>
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-[var(--color-border)] bg-white/50 px-4 py-8 text-center space-y-2">
+        <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-card)] px-4 py-8 text-center space-y-2">
           <div className="text-[12.5px] font-medium text-[var(--color-text-secondary)]">
             No side-by-side comparison yet
           </div>

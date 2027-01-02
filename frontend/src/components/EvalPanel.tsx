@@ -299,7 +299,7 @@ export const EvalPanel = memo(function EvalPanel({
             <button
               type="button"
               onClick={handleCancelEval}
-              className="min-h-11 lg:min-h-7 rounded-xl border border-red-200 bg-red-50/80 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-red-700 hover:bg-red-100/80 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-7 rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50/80 dark:bg-red-950/65 px-3 lg:px-2.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-medium text-red-700 dark:text-red-300 hover:bg-red-100/80 dark:hover:bg-red-950/90 transition motion-safe:active:scale-[0.98]"
             >
               Cancel
             </button>
@@ -310,14 +310,14 @@ export const EvalPanel = memo(function EvalPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] text-red-800 flex items-center justify-between gap-2"
+          className="rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50 dark:bg-red-950/60 px-3 py-2 text-[11.5px] text-red-800 dark:text-red-200 flex items-center justify-between gap-2"
         >
           <span>{error}</span>
           {!dataset && !loadingDataset && patternName && (
             <button
               type="button"
               onClick={() => fetchDataset(patternName)}
-              className="shrink-0 min-h-11 lg:min-h-6 rounded-lg border border-red-300 bg-white px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-semibold text-red-800 hover:bg-red-100/70 transition-colors"
+              className="shrink-0 min-h-11 lg:min-h-6 rounded-lg border border-red-300 dark:border-red-500/40 bg-[var(--color-surface-elevated)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-semibold text-red-800 dark:text-red-200 hover:bg-red-100/70 dark:hover:bg-red-900/50 transition-colors"
             >
               Retry
             </button>
@@ -330,8 +330,8 @@ export const EvalPanel = memo(function EvalPanel({
         <div
           className={`rounded-xl border p-3.5 space-y-2.5 ${
             activeResult.overallPassed
-              ? "border-emerald-200/90 bg-emerald-50/75"
-              : "border-red-200/90 bg-red-50/75"
+              ? "border-emerald-200/90 dark:border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/50"
+              : "border-red-200/90 dark:border-red-500/35 bg-red-50/75 dark:bg-red-950/50"
           }`}
         >
           <div className="flex items-center justify-between gap-3">
@@ -365,7 +365,9 @@ export const EvalPanel = memo(function EvalPanel({
             <div className="text-right">
               <div
                 className={`font-mono text-2xl font-bold tabular-nums ${
-                  activeResult.overallPassed ? "text-emerald-800" : "text-red-800"
+                  activeResult.overallPassed
+                    ? "text-emerald-800 dark:text-emerald-300"
+                    : "text-red-800 dark:text-red-300"
                 }`}
               >
                 {Number.isFinite(activeResult.overallScore)
@@ -379,16 +381,16 @@ export const EvalPanel = memo(function EvalPanel({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-black/[0.06]">
+          <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-[var(--color-border)]">
             <button
               type="button"
               onClick={handleCopyMarkdown}
               className={`min-h-11 lg:min-h-6 inline-flex items-center gap-1 rounded-lg border px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium transition motion-safe:active:scale-[0.98] ${
                 copyFeedback === "copied"
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                  ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
                   : copyFeedback === "failed"
-                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                    : "border-[var(--color-border-control)] bg-white/90 text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
+                    ? "border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200"
+                    : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
               }`}
             >
               {copyFeedback === "copied" && (
@@ -405,7 +407,7 @@ export const EvalPanel = memo(function EvalPanel({
             <button
               type="button"
               onClick={handleExportJson}
-              className="min-h-11 lg:min-h-6 rounded-lg border border-[var(--color-border-control)] bg-white/90 px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-slate-400 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-6 rounded-lg border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] transition motion-safe:active:scale-[0.98]"
             >
               Export JSON
             </button>
@@ -425,16 +427,16 @@ export const EvalPanel = memo(function EvalPanel({
             return (
               <div
                 key={scenario.name}
-                className="rounded-xl border border-[var(--color-border-light)] bg-white/80 overflow-hidden"
+                className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-card)] overflow-hidden"
               >
-                <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--color-border-light)] bg-slate-50/80 flex-wrap">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--color-border-light)] bg-[var(--color-surface-table-head)] flex-wrap">
                   <div className="flex items-center gap-2 min-w-0">
                     {score ? (
                       <span
                         className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold shrink-0 ${
                           score.passed
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-red-100 text-red-800"
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
+                            : "bg-red-100 text-red-800 dark:bg-red-950/80 dark:text-red-300"
                         }`}
                       >
                         <span aria-hidden="true">{score.passed ? "✓" : "✕"}</span>
@@ -443,7 +445,7 @@ export const EvalPanel = memo(function EvalPanel({
                         </span>
                       </span>
                     ) : (
-                      <span className="inline-block w-2 h-2 rounded-full bg-slate-500 shrink-0" aria-hidden="true" />
+                      <span className="inline-block w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-500 shrink-0" aria-hidden="true" />
                     )}
                     <h3 className="m-0 text-[12px] font-semibold text-[var(--color-text-primary)] truncate">
                       {scenarioTitle}
@@ -458,7 +460,7 @@ export const EvalPanel = memo(function EvalPanel({
                     <button
                       type="button"
                       onClick={() => onLoadScenarioInLab(scenario.config, scenarioTitle)}
-                      className="min-h-11 lg:min-h-6 inline-flex items-center rounded-lg border border-[var(--color-border-control)] bg-white px-3 lg:px-2.5 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition motion-safe:active:scale-[0.98]"
+                      className="min-h-11 lg:min-h-6 inline-flex items-center rounded-lg border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-2.5 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition motion-safe:active:scale-[0.98]"
                     >
                       Run in Lab
                     </button>
@@ -470,7 +472,7 @@ export const EvalPanel = memo(function EvalPanel({
                   metadata={metadata}
                   includeSeed
                   skipDefaultParams
-                  className="flex items-center gap-1 flex-wrap px-3 py-1.5 border-b border-[var(--color-border-light)] bg-white/70"
+                  className="flex items-center gap-1 flex-wrap px-3 py-1.5 border-b border-[var(--color-border-light)] bg-[var(--color-surface-bar)]"
                   badgeClassName="text-[10px]"
                 />
 
@@ -493,8 +495,8 @@ export const EvalPanel = memo(function EvalPanel({
                             <span
                               className={
                                 cResult.passed
-                                  ? "text-emerald-700 font-semibold"
-                                  : "text-red-700 font-semibold"
+                                  ? "text-emerald-700 dark:text-emerald-400 font-semibold"
+                                  : "text-red-700 dark:text-red-400 font-semibold"
                               }
                             >
                               {formatEvalValue(cResult.actual, cResult.missing)}
@@ -509,7 +511,9 @@ export const EvalPanel = memo(function EvalPanel({
                           {cResult && (
                             <span
                               className={`text-[10px] font-sans font-semibold ${
-                                cResult.passed ? "text-emerald-700" : "text-red-700"
+                                cResult.passed
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-red-700 dark:text-red-400"
                               }`}
                             >
                               {cResult.passed ? "PASS" : "FAIL"}

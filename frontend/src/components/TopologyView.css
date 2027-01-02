@@ -1,3 +1,33 @@
+/* ── React Flow Surface & Control Theme Bindings ────────────── */
+
+.react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--surface-rim);
+  background: var(--color-surface-elevated);
+}
+
+.react-flow__controls-button {
+  background: var(--color-surface-elevated) !important;
+  color: var(--color-text-secondary) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-surface-hover) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
 /* ── React Flow Focus Ring Delegation ───────────────────────── */
 
 .react-flow .react-flow__node:focus-visible {
@@ -37,7 +67,7 @@
 
   .react-flow__controls-button {
     border-bottom: none !important;
-    border-right: 1px solid #e2e8f0 !important;
+    border-right: 1px solid var(--color-border) !important;
   }
 
   .react-flow__controls-button:last-child {

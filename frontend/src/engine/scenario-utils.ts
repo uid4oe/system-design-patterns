@@ -11,10 +11,14 @@ export const FRONTEND_SCENARIO_BOUNDS = {
 export type ScenarioBadgeTone = "neutral" | "danger" | "amber" | "accent";
 
 export const SCENARIO_BADGE_TONE_CLASSES: Record<ScenarioBadgeTone, string> = {
-  neutral: "bg-slate-100/95 text-slate-700 border-slate-200/90",
-  danger: "bg-red-50 text-red-800 border-red-200/90",
-  amber: "bg-amber-50 text-amber-900 border-amber-200/90",
-  accent: "bg-blue-50 text-blue-800 border-blue-200/90",
+  neutral:
+    "bg-[var(--color-surface-pill)] text-[var(--color-text-secondary)] border-[var(--color-border-strong)]",
+  danger:
+    "bg-red-50 text-red-800 border-red-200/90 dark:bg-red-950/65 dark:text-red-200 dark:border-red-500/35",
+  amber:
+    "bg-amber-50 text-amber-900 border-amber-200/90 dark:bg-amber-950/65 dark:text-amber-200 dark:border-amber-500/35",
+  accent:
+    "bg-blue-50 text-blue-800 border-blue-200/90 dark:bg-blue-950/65 dark:text-blue-200 dark:border-blue-500/35",
 };
 
 const SINGULAR_UNIT_MAP: Record<string, string> = {

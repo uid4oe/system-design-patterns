@@ -36,6 +36,14 @@ export default tseslint.config(
     },
   },
   {
+    files: ["frontend/public/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  {
     files: ["frontend/src/**/*.{ts,tsx}"],
     languageOptions: {
       globals: {

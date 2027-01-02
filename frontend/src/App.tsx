@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSimulation } from "./hooks/useSimulation.ts";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion.ts";
+import { useTheme } from "./hooks/useTheme.ts";
 import {
   IS_STANDALONE,
   LOCAL_PATTERNS,
@@ -160,7 +161,7 @@ function PanelLoadingFallback({
         ) : (
           <span
             aria-hidden="true"
-            className="h-4 w-4 rounded-full border-2 border-blue-200 border-t-[var(--color-accent)] animate-spin-slow"
+            className="h-4 w-4 rounded-full border-2 border-[var(--color-accent-light)] border-t-[var(--color-accent)] animate-spin-slow"
           />
         )}
         <span>{label}</span>
@@ -199,6 +200,7 @@ export function resolveInitialScenarioSelection(
 }
 
 export function App() {
+  const { theme, toggleTheme } = useTheme();
   const initialUrl = useMemo(
     () =>
       decodeUrlState(
@@ -1357,7 +1359,7 @@ export function App() {
       >
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-[var(--color-accent)] focus:px-4 focus:py-2.5 focus:text-[13px] focus:font-semibold focus:text-white focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-[var(--color-accent-solid)] focus:px-4 focus:py-2.5 focus:text-[13px] focus:font-semibold focus:text-white focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-text-primary)]"
         >
           Skip to main content
         </a>
@@ -1376,6 +1378,8 @@ export function App() {
           mobileView={mobileView}
           effectiveMode={effectiveMode}
           isComputing={sim.isComputing}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onChangeAppView={handleChangeAppView}
           onChangeMobileView={setMobileView}
           onChangeEngineMode={setEngineMode}
@@ -1506,10 +1510,10 @@ export function App() {
                         <div
                           role="status"
                           aria-live="polite"
-                          className="lg:hidden shrink-0 flex items-start justify-between gap-2 border-t border-emerald-200/80 bg-emerald-50/85 px-3 py-1.5 text-[11px] text-emerald-950 animate-fade-in"
+                          className="lg:hidden shrink-0 flex items-start justify-between gap-2 border-t border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/85 dark:bg-emerald-950/55 px-3 py-1.5 text-[11px] text-emerald-950 dark:text-emerald-100 animate-fade-in"
                         >
                           <p className="m-0 leading-snug">
-                            <span className="font-bold text-emerald-800">
+                            <span className="font-bold text-emerald-800 dark:text-emerald-300">
                               Takeaway ({exactActiveScenario.label}):{" "}
                             </span>
                             {activeScenarioTakeaway}
@@ -1518,7 +1522,7 @@ export function App() {
                             type="button"
                             onClick={() => setDismissedTakeawayKey(takeawayKey)}
                             aria-label="Dismiss takeaway"
-                            className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 inline-flex items-center justify-center shrink-0 rounded-md text-emerald-800 hover:bg-emerald-200/60 transition-colors motion-safe:active:scale-[0.95]"
+                            className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 inline-flex items-center justify-center shrink-0 rounded-md text-emerald-800 dark:text-emerald-300 hover:bg-emerald-200/60 dark:hover:bg-emerald-500/20 transition-colors motion-safe:active:scale-[0.95]"
                           >
                             <CloseIcon className="h-3.5 w-3.5" />
                           </button>
@@ -1678,7 +1682,7 @@ export function App() {
               {sim.state.fatalError && !sim.isComputing && (
                 <div
                   role="alert"
-                  className="shrink-0 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12px] text-red-800 animate-fade-in"
+                  className="shrink-0 rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50 dark:bg-red-950/60 px-3.5 py-2.5 text-[12px] text-red-800 dark:text-red-200 animate-fade-in"
                 >
                   {sim.state.fatalError}
                 </div>
@@ -1703,7 +1707,7 @@ export function App() {
                       type="button"
                       onClick={handleReset}
                       aria-label="Cancel simulation"
-                      className={`min-h-11 lg:min-h-7 shrink-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 text-[12px] lg:text-[11.5px] font-semibold text-red-700 hover:bg-red-50 transition motion-safe:active:scale-[0.98] ${
+                      className={`min-h-11 lg:min-h-7 shrink-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 text-[12px] lg:text-[11.5px] font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 transition motion-safe:active:scale-[0.98] ${
                         workbenchTab === "simulate" ? "lg:hidden" : ""
                       }`}
                     >

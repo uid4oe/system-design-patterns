@@ -506,7 +506,7 @@ describe("MetricsPanel & MetricsCharts helpers", () => {
     expect(zeroErrMarkup).toContain("text-[var(--color-text-tertiary)]");
     expect(zeroErrMarkup).not.toContain("text-[var(--color-text-tertiary)]/75");
     expect(zeroErrMarkup).not.toContain("text-red-700");
-    expect(zeroErrMarkup).toContain("border-color:#047857");
+    expect(zeroErrMarkup).toContain("border-color:var(--chart-emerald)");
 
     const nonZeroErrMarkup = renderToStaticMarkup(
       createElement(MetricsCharts, {
@@ -521,7 +521,7 @@ describe("MetricsPanel & MetricsCharts helpers", () => {
     expect(nonZeroErrMarkup).toContain("text-red-700");
     expect(nonZeroErrMarkup).not.toContain("text-red-700/80");
     expect(nonZeroErrMarkup).toContain("14.3%");
-    expect(nonZeroErrMarkup).toContain("border-color:#b91c1c");
+    expect(nonZeroErrMarkup).toContain("border-color:var(--chart-red)");
 
     const singleChartMarkup = renderToStaticMarkup(
       createElement(MetricsCharts, {
@@ -1054,7 +1054,7 @@ describe("ComparisonPanel polarity & delta helpers", () => {
     expect(markup).toContain("+0.03");
     expect(markup).toContain("-0.03 rps");
     expect(markup).toContain("Consec Fail");
-    expect(markup).toContain('text-slate-600">0</span>');
+    expect(markup).toContain('text-[var(--color-text-secondary)]">0</span>');
 
     // Boolean recovery_detected renders readable "No → Yes (improved)" instead of +1
     expect(markup).toContain("No → Yes");

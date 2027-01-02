@@ -67,19 +67,22 @@ const RUN_STATUS_BADGE: Record<
 > = {
   idle: {
     label: "Loaded",
-    className: "bg-slate-100 text-slate-700 border border-slate-200/90",
+    className:
+      "bg-[var(--color-surface-pill)] text-[var(--color-text-secondary)] border border-[var(--color-border-strong)]",
   },
   running: {
     label: "Running",
-    className: "bg-blue-600 text-white",
+    className: "bg-[var(--color-accent-solid)] text-white",
   },
   paused: {
     label: "Paused",
-    className: "bg-amber-100 text-amber-900 border border-amber-200/90",
+    className:
+      "bg-amber-100 text-amber-900 border border-amber-200/90 dark:bg-amber-950/75 dark:text-amber-200 dark:border-amber-500/40",
   },
   complete: {
     label: "Completed",
-    className: "bg-emerald-100 text-emerald-800 border border-emerald-200/90",
+    className:
+      "bg-emerald-100 text-emerald-800 border border-emerald-200/90 dark:bg-emerald-950/75 dark:text-emerald-200 dark:border-emerald-500/40",
   },
 };
 
@@ -126,8 +129,8 @@ function ScenarioCards({
               key={s.id}
               className={`rounded-xl border transition overflow-hidden ${
                 isActive
-                  ? "border-[var(--color-accent)] bg-blue-50/45 shadow-xs ring-1 ring-blue-500/20"
-                  : "border-[var(--color-border-light)] glass-card hover:border-[var(--color-accent)]/40 hover:shadow-sm"
+                  ? "border-[var(--color-accent)] bg-blue-50/45 dark:bg-blue-500/10 ring-1 ring-blue-500/20 dark:ring-blue-400/25"
+                  : "border-[var(--color-border-light)] glass-card hover:border-[var(--color-accent)]/45"
               }`}
             >
               <button
@@ -147,8 +150,8 @@ function ScenarioCards({
                 <span
                   className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 mt-0.5 transition-colors ${
                     isActive
-                      ? "bg-[var(--color-accent)] text-white"
-                      : "bg-[var(--color-accent-light)] text-[var(--color-accent)] group-hover:bg-[var(--color-accent)] group-hover:text-white"
+                      ? "bg-[var(--color-accent-solid)] text-white"
+                      : "bg-[var(--color-accent-light)] text-[var(--color-accent)] group-hover:bg-[var(--color-accent-solid)] group-hover:text-white"
                   }`}
                 >
                   <PlayIcon className="h-3.5 w-3.5" />
@@ -159,7 +162,7 @@ function ScenarioCards({
                       {s.label}
                     </span>
                     {s.featured && !isActive && (
-                      <span className="rounded-full bg-indigo-50 border border-indigo-200/80 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+                      <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/75 border border-indigo-200/80 dark:border-indigo-400/35 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:text-indigo-200">
                         Flagship
                       </span>
                     )}
@@ -185,10 +188,10 @@ function ScenarioCards({
               </button>
 
               {showStudyNotes && (
-                <div className="border-t border-blue-200/60 bg-white/75 px-3 py-2 space-y-2 animate-fade-in">
+                <div className="border-t border-blue-200/60 dark:border-blue-400/20 bg-[var(--color-surface-elevated)] px-3 py-2 space-y-2 animate-fade-in">
                   {watchFor && watchFor.length > 0 && (
                     <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-blue-800 mb-1">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 mb-1">
                         What to Watch
                       </div>
                       <ul className="space-y-1 max-w-[68ch] lg:max-w-none">
@@ -214,9 +217,9 @@ function ScenarioCards({
                     <div
                       role="status"
                       aria-live="polite"
-                      className="rounded-lg border border-emerald-200/90 bg-emerald-50/80 px-2.5 py-2 text-[12px] text-emerald-900 leading-snug max-w-[68ch] lg:max-w-none"
+                      className="rounded-lg border border-emerald-200/90 dark:border-emerald-500/35 bg-emerald-50/80 dark:bg-emerald-950/55 px-2.5 py-2 text-[12px] text-emerald-900 dark:text-emerald-100 leading-snug max-w-[68ch] lg:max-w-none"
                     >
-                      <span className="font-bold text-emerald-800">Key Takeaway: </span>
+                      <span className="font-bold text-emerald-800 dark:text-emerald-300">Key Takeaway: </span>
                       {takeaway}
                     </div>
                   )}
@@ -290,7 +293,7 @@ function PatternContentView({
               <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
                 {presetGroup.displayName}
               </h2>
-              <span className="rounded-full bg-slate-100 border border-slate-200/90 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)]">
+              <span className="rounded-full bg-[var(--color-surface-pill)] border border-[var(--color-border-strong)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)]">
                 {PATTERN_CATEGORY_LABELS[presetGroup.category]}
               </span>
             </div>
@@ -347,7 +350,7 @@ function PatternContentView({
                 {guide.howItWorks.map((step, i) => (
                   <li key={step} className="flex items-start gap-2.5 text-[13px] text-[var(--color-text-secondary)] leading-relaxed">
                     <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[var(--color-accent-light)] shrink-0 mt-0">
-                      <span className="text-[11px] font-bold text-blue-800 tabular-nums">
+                      <span className="text-[11px] font-bold text-[var(--color-accent)] tabular-nums">
                         {i + 1}
                       </span>
                     </span>
@@ -390,22 +393,22 @@ function PatternContentView({
             <CollapsibleSection title="Tradeoffs" icon={iconTradeoffs}>
               <div className="space-y-3 max-w-[68ch] lg:max-w-none">
                 <div>
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1.5">Pros</h4>
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1.5">Pros</h4>
                   <ul className="space-y-1.5">
                     {guide.tradeoffs.pros.map((pro) => (
                       <li key={pro} className="flex items-start gap-2 text-[13px] text-[var(--color-text-secondary)] leading-relaxed">
-                        <CheckIcon className="h-3.5 w-3.5 text-emerald-700 shrink-0 mt-[4px]" />
+                        <CheckIcon className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-[4px]" />
                         <span>{pro}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-800 mb-1.5">Cons</h4>
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1.5">Cons</h4>
                   <ul className="space-y-1.5">
                     {guide.tradeoffs.cons.map((con) => (
                       <li key={con} className="flex items-start gap-2 text-[13px] text-[var(--color-text-secondary)] leading-relaxed">
-                        <WarningIcon className="h-3.5 w-3.5 text-amber-700 shrink-0 mt-[4px]" />
+                        <WarningIcon className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 shrink-0 mt-[4px]" />
                         <span>{con}</span>
                       </li>
                     ))}
@@ -420,13 +423,13 @@ function PatternContentView({
                 {guide.productionFailureModes.map((item) => (
                   <div
                     key={item.mode}
-                    className="rounded-lg border border-[var(--color-border-light)] bg-white/65 px-3 py-2"
+                    className="rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-card)] px-3 py-2"
                   >
-                    <div className="text-[12px] font-semibold text-red-800">
+                    <div className="text-[12px] font-semibold text-red-800 dark:text-red-300">
                       {item.mode}
                     </div>
                     <div className="text-[12px] text-[var(--color-text-secondary)] leading-relaxed mt-0.5">
-                      <span className="font-semibold text-emerald-800">Mitigation: </span>
+                      <span className="font-semibold text-emerald-800 dark:text-emerald-400">Mitigation: </span>
                       {item.mitigation}
                     </div>
                   </div>
@@ -440,7 +443,7 @@ function PatternContentView({
                 {guide.keyMetrics.map((metric) => (
                   <div
                     key={metric.name}
-                    className="rounded-lg border border-[var(--color-border-light)] bg-white/65 px-3 py-2"
+                    className="rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-card)] px-3 py-2"
                   >
                     <div className="font-mono text-[11px] font-semibold text-[var(--color-accent)]">
                       {metric.name}
@@ -448,7 +451,7 @@ function PatternContentView({
                     <div className="text-[12px] text-[var(--color-text-secondary)] leading-relaxed mt-0.5">
                       {metric.meaning}
                     </div>
-                    <div className="text-[12px] text-emerald-800 mt-0.5">
+                    <div className="text-[12px] text-emerald-800 dark:text-emerald-400 mt-0.5">
                       <span className="font-semibold">Healthy signal: </span>
                       {metric.healthySignal}
                     </div>
@@ -460,13 +463,13 @@ function PatternContentView({
         ) : loadError ? (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50/80 px-3.5 py-3 flex items-center justify-between gap-2 text-[12px] text-red-800"
+            className="rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50/80 dark:bg-red-950/60 px-3.5 py-3 flex items-center justify-between gap-2 text-[12px] text-red-800 dark:text-red-200"
           >
             <span>Unable to load architectural guide.</span>
             <button
               type="button"
               onClick={() => setRetrySeq((seq) => seq + 1)}
-              className="shrink-0 min-h-11 lg:min-h-6 rounded-lg border border-red-300 bg-white px-3.5 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-red-800 hover:bg-red-100/70 transition-colors"
+              className="shrink-0 min-h-11 lg:min-h-6 rounded-lg border border-red-300 dark:border-red-500/40 bg-[var(--color-surface-elevated)] px-3.5 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-red-800 dark:text-red-200 hover:bg-red-100/70 dark:hover:bg-red-900/50 transition-colors"
             >
               Retry
             </button>
@@ -478,13 +481,13 @@ function PatternContentView({
             className="space-y-2"
           >
             <div className="rounded-xl border border-[var(--color-border-light)] glass-card p-3.5 space-y-2.5">
-              <div className="h-3.5 w-28 rounded bg-slate-200/80" />
-              <div className="h-32 w-full rounded-lg bg-slate-100/90" />
+              <div className="h-3.5 w-28 rounded bg-[var(--color-border-strong)]" />
+              <div className="h-32 w-full rounded-lg bg-[var(--color-surface-tertiary)]" />
             </div>
             <div className="rounded-xl border border-[var(--color-border-light)] glass-card p-3.5 space-y-2">
-              <div className="h-3.5 w-24 rounded bg-slate-200/80" />
-              <div className="h-3 w-full rounded bg-slate-100/90" />
-              <div className="h-3 w-5/6 rounded bg-slate-100/90" />
+              <div className="h-3.5 w-24 rounded bg-[var(--color-border-strong)]" />
+              <div className="h-3 w-full rounded bg-[var(--color-surface-tertiary)]" />
+              <div className="h-3 w-5/6 rounded bg-[var(--color-surface-tertiary)]" />
             </div>
           </div>
         )}
