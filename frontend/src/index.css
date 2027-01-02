@@ -653,6 +653,7 @@
   }
 
   .sdp-experiment-card-active:hover {
+    box-shadow: var(--surface-rim-card-active);
     transform: none;
   }
 
@@ -1186,6 +1187,7 @@
   .sdp-dock-pill:focus-visible,
   .sdp-dock-pill-active:focus-visible,
   .sdp-primary-btn:focus-visible,
+  .sdp-experiment-card > button:focus-visible,
   button[role="tab"][aria-selected="true"]:focus-visible,
   button[role="radio"]:focus-visible,
   button[role="radio"][aria-checked="true"]:focus-visible,
