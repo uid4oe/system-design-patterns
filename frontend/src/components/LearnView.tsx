@@ -129,7 +129,7 @@ function ScenarioCards({
               key={s.id}
               className={`sdp-experiment-card rounded-xl border overflow-hidden ${
                 isActive
-                  ? "sdp-experiment-card-active border-[var(--color-accent)] bg-blue-50/50 dark:bg-blue-500/12 ring-1 ring-blue-500/20 dark:ring-blue-400/25"
+                  ? "sdp-experiment-card-active border-[var(--color-accent)] bg-blue-50/50 dark:bg-blue-500/12"
                   : "border-[var(--color-border-light)] glass-card hover:border-[var(--color-accent)]/50"
               }`}
             >
@@ -151,7 +151,7 @@ function ScenarioCards({
                   className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 mt-0.5 transition duration-150 ${
                     isActive
                       ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
-                      : "bg-[var(--color-accent-light)] text-[var(--color-accent)] group-hover:bg-[var(--color-accent-solid)] group-hover:text-white group-hover:scale-105"
+                      : "bg-[var(--color-accent-light)] text-[var(--color-accent)] group-hover:bg-[var(--color-accent-solid)] group-hover:text-white motion-safe:group-hover:scale-105"
                   }`}
                 >
                   <PlayIcon className="h-3.5 w-3.5" />

@@ -1099,9 +1099,9 @@ export const ConfigCard = memo(function ConfigCard({
             {isComputing ? (
               <span className="flex items-center justify-center gap-1.5">
                 {reducedMotion ? (
-                  <span className="h-2 w-2 rounded-full bg-white/90" aria-hidden="true" />
+                  <span className="sdp-status-dot h-2 w-2 rounded-full bg-current opacity-90" aria-hidden="true" />
                 ) : (
-                  <span className="h-3 w-3 rounded-full border-[1.5px] border-white/30 border-t-white animate-spin-slow" aria-hidden="true" />
+                  <span className="sdp-spinner h-3 w-3 rounded-full border-[1.5px] border-current/30 border-t-current animate-spin-slow" aria-hidden="true" />
                 )}
                 Running
               </span>

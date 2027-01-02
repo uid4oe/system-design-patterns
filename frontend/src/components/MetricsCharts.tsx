@@ -28,37 +28,36 @@ export interface PrimarySeriesConfig {
   unit: string;
   asPercent?: boolean;
   color: string;
-  fill: string;
 }
 
 export const PRIMARY_SERIES_BY_PATTERN: Record<string, PrimarySeriesConfig[]> = {
   "rate-limiter": [
-    { key: "bucket_level", label: "Bucket Tokens", unit: "%", asPercent: true, color: "var(--chart-sky)", fill: "var(--chart-sky-fill)" },
-    { key: "accept_ratio", label: "Accept Ratio", unit: "%", asPercent: true, color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
+    { key: "bucket_level", label: "Bucket Tokens", unit: "%", asPercent: true, color: "var(--chart-sky)" },
+    { key: "accept_ratio", label: "Accept Ratio", unit: "%", asPercent: true, color: "var(--chart-emerald)" },
   ],
   bulkhead: [
-    { key: "pool-a_utilization", label: "Pool-A Utilization", unit: "%", asPercent: true, color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
-    { key: "pool-a_rejected", label: "Pool-A Rejections", unit: "", color: "var(--chart-red)", fill: "var(--chart-red-fill)" },
+    { key: "pool-a_utilization", label: "Pool-A Utilization", unit: "%", asPercent: true, color: "var(--chart-amber)" },
+    { key: "pool-a_rejected", label: "Pool-A Rejections", unit: "", color: "var(--chart-red)" },
   ],
   cqrs: [
-    { key: "projection_lag_ms", label: "Projection Lag", unit: "ms", color: "var(--chart-violet)", fill: "var(--chart-violet-fill)" },
-    { key: "stale_reads", label: "Stale Reads", unit: "", color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "projection_lag_ms", label: "Projection Lag", unit: "ms", color: "var(--chart-violet)" },
+    { key: "stale_reads", label: "Stale Reads", unit: "", color: "var(--chart-amber)" },
   ],
   "circuit-breaker": [
-    { key: "fast_fail_count", label: "Fast-Fail Rejections", unit: "", color: "var(--chart-red)", fill: "var(--chart-red-fill)" },
-    { key: "fast_fail_ratio", label: "Fast-Fail Ratio", unit: "%", asPercent: true, color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "fast_fail_count", label: "Fast-Fail Rejections", unit: "", color: "var(--chart-red)" },
+    { key: "fast_fail_ratio", label: "Fast-Fail Ratio", unit: "%", asPercent: true, color: "var(--chart-amber)" },
   ],
   "load-balancer": [
-    { key: "healthy_backends", label: "Healthy Backends", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
-    { key: "request_spread_stddev", label: "Spread StdDev", unit: "", color: "var(--chart-indigo)", fill: "var(--chart-indigo-fill)" },
+    { key: "healthy_backends", label: "Healthy Backends", unit: "", color: "var(--chart-emerald)" },
+    { key: "request_spread_stddev", label: "Spread StdDev", unit: "", color: "var(--chart-indigo)" },
   ],
   "pub-sub": [
-    { key: "fan_out_count", label: "Fan-Out Deliveries", unit: "", color: "var(--chart-blue)", fill: "var(--chart-blue-fill)" },
-    { key: "total_deliveries", label: "Total Deliveries", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
+    { key: "fan_out_count", label: "Fan-Out Deliveries", unit: "", color: "var(--chart-blue)" },
+    { key: "total_deliveries", label: "Total Deliveries", unit: "", color: "var(--chart-emerald)" },
   ],
   saga: [
-    { key: "completion_count", label: "Sagas Completed", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
-    { key: "rollback_count", label: "Sagas Rolled Back", unit: "", color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "completion_count", label: "Sagas Completed", unit: "", color: "var(--chart-emerald)" },
+    { key: "rollback_count", label: "Sagas Rolled Back", unit: "", color: "var(--chart-amber)" },
   ],
 };
 
@@ -201,7 +200,6 @@ export function pickPrimaryPatternSeries(
           label: key.replace(/[_-]/g, " "),
           unit: "",
           color: "var(--chart-indigo)",
-          fill: "var(--chart-indigo-fill)",
         },
         values,
       };
@@ -215,7 +213,7 @@ interface SeriesLine {
   label: string;
   values: number[];
   color: string;
-  fill?: string;
+  fill?: boolean;
   dashed?: boolean;
   maxOverride?: number;
 }
@@ -435,7 +433,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
 
   return (
     <div
-      className={`sdp-chart-card relative flex flex-col rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-chart)] px-2.5 py-1.5${
+      className={`sdp-chart-card relative flex flex-col rounded-lg bg-[var(--color-surface-chart)] px-2.5 py-1.5${
         className ? ` ${className}` : ""
       }`}
     >
@@ -672,14 +670,14 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: "p99",
         values: p99Values,
         color: "var(--chart-amber)",
-        fill: "var(--chart-amber-fill)",
+        fill: true,
         maxOverride: latMax,
       },
       {
         label: "p50",
         values: p50Values,
         color: "var(--chart-emerald)",
-        fill: "var(--chart-emerald-fill)",
+        fill: true,
         maxOverride: latMax,
       },
     ];
@@ -700,7 +698,7 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: "throughput",
         values: rpsValues,
         color: "var(--chart-blue)",
-        fill: "var(--chart-blue-fill)",
+        fill: true,
         maxOverride: rpsMax,
       },
       {
@@ -732,7 +730,7 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: primary.config.label,
         values: primary.values,
         color: primary.config.color,
-        fill: primary.config.fill,
+        fill: true,
         maxOverride: primary.config.asPercent ? primaryMax : undefined,
       },
     ];

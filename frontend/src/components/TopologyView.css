@@ -1,5 +1,9 @@
 /* ── React Flow Surface & Control Theme Bindings ────────────── */
 
+.react-flow__node .react-flow__handle {
+  z-index: 2;
+}
+
 .react-flow__controls {
   border-radius: 10px;
   overflow: hidden;
@@ -125,7 +129,18 @@
     border-color: ButtonBorder !important;
   }
 
+  .react-flow__controls-button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
   .react-flow__edge-path {
+    stroke: CanvasText !important;
+  }
+
+  .react-flow marker path {
+    fill: CanvasText !important;
     stroke: CanvasText !important;
   }
 

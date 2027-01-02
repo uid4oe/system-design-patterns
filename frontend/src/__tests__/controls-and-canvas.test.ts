@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { ReactFlowProvider, type NodeProps } from "@xyflow/react";
 import { PATTERN_CONTENT, PATTERN_CONTENT_LIST } from "../data/pattern-content.ts";
 import { LOCAL_PATTERNS, getPatternMetadata } from "../engine/local-registry.ts";
 import { pluralizeUnit } from "../engine/scenario-utils.ts";
@@ -15,9 +16,15 @@ import {
 import { PatternMatrix, filterPatternMatrix } from "../components/PatternMatrix.tsx";
 import { CollapsibleSection } from "../components/CollapsibleSection.tsx";
 import { LearnView } from "../components/LearnView.tsx";
+import { MetricsCharts } from "../components/MetricsCharts.tsx";
 import { PatternSelector } from "../components/PatternSelector.tsx";
 import { ShortcutsDialog } from "../components/ShortcutsDialog.tsx";
-import { isEdgePartitioned } from "../components/TopologyView.tsx";
+import {
+  SimulationNodeComponent,
+  isEdgePartitioned,
+  type SimulationNodeData,
+} from "../components/TopologyView.tsx";
+import { WorkbenchToolbar } from "../components/WorkbenchToolbar.tsx";
 
 describe("ConfigCard form derivation, sanitization, and default detection", () => {
   it("strips non-injectable nodes, unknown params, invalid selects, and clamps bounds in deriveFormState", () => {
@@ -350,7 +357,7 @@ describe("PatternMatrix search upgrades and computing guard", () => {
   });
 });
 
-describe("TopologyView isEdgePartitioned", () => {
+describe("TopologyView isEdgePartitioned and handle DOM order", () => {
   it("matches both [a, b] and [b, a] partition directions and handles empty inputs", () => {
     const partitions: [string, string][] = [["inventory", "orchestrator"]];
 
@@ -359,6 +366,69 @@ describe("TopologyView isEdgePartitioned", () => {
     expect(isEdgePartitioned("orchestrator", "payment", partitions)).toBe(false);
     expect(isEdgePartitioned("orchestrator", "inventory", [])).toBe(false);
     expect(isEdgePartitioned("orchestrator", "inventory", undefined)).toBe(false);
+  });
+
+  it("renders all four React Flow handles after .sdp-node-card closes so node cards never clip handle dots", () => {
+    const nodeData: SimulationNodeData = {
+      id: "read-model",
+      role: "CQRS read replica",
+      state: "active",
+      rawState: "active",
+      statusLabel: "ACTIVE",
+      isActiveTarget: true,
+      isSelected: false,
+      isPartitionedTarget: false,
+      reducedMotion: false,
+      hasTargetHandle: true,
+      hasTopTargetHandle: true,
+      hasBottomTargetHandle: true,
+      hasSourceHandle: true,
+      metrics: { requests: 12, avgLatencyMs: 24, errors: 0 },
+    };
+
+    const nodeProps = {
+      id: "read-model",
+      data: nodeData as unknown as Record<string, unknown>,
+      type: "simulation",
+      selected: false,
+      isConnectable: false,
+      zIndex: 0,
+      positionAbsoluteX: 0,
+      positionAbsoluteY: 0,
+      dragging: false,
+      draggable: true,
+      selectable: true,
+      deletable: false,
+    } as NodeProps;
+
+    const markup = renderToStaticMarkup(
+      createElement(
+        ReactFlowProvider,
+        null,
+        createElement(SimulationNodeComponent, nodeProps),
+      ),
+    );
+
+    const cardStart = markup.indexOf('class="sdp-node-card"');
+    const firstHandle = markup.indexOf("react-flow__handle");
+    expect(cardStart).toBeGreaterThan(-1);
+    expect(firstHandle).toBeGreaterThan(cardStart);
+
+    // Every handle must be a sibling rendered after .sdp-node-card closes (balanced <div> count === 0)
+    const firstHandleTagStart = markup.lastIndexOf("<div", firstHandle);
+    const cardMarkup = markup.slice(0, firstHandleTagStart);
+    expect(cardMarkup.endsWith("</div>")).toBe(true);
+    const openDivs = (cardMarkup.match(/<div\b/g) ?? []).length;
+    const closeDivs = (cardMarkup.match(/<\/div>/g) ?? []).length;
+    expect(openDivs).toBe(closeDivs);
+
+    const handlesMarkup = markup.slice(firstHandleTagStart);
+    const handles = handlesMarkup.match(/class="[^"]*react-flow__handle[^"]*"/g) ?? [];
+    expect(handles).toHaveLength(4);
+    expect(handlesMarkup).toContain('data-handlepos="left"');
+    expect(handlesMarkup).toContain('data-handlepos="top"');
+    expect(handlesMarkup).toContain('data-handlepos="bottom"');
+    expect(handlesMarkup).toContain('data-handlepos="right"');
   });
 });
 
@@ -402,6 +472,11 @@ describe("Accessible focus rings, LearnView runStatus pills, and ShortcutsDialog
       expect(markup).toContain('aria-pressed="true"');
       expect(markup).toContain('aria-pressed="false"');
       expect(markup).toContain(`>${expected}<`);
+      expect(markup).toContain("sdp-experiment-card-active");
+      expect(markup).not.toContain("ring-blue-500/20");
+      expect(markup).not.toContain("dark:ring-blue-400/25");
+      expect(markup).toContain("motion-safe:group-hover:scale-105");
+      expect(markup).not.toMatch(/(?<!motion-safe:)group-hover:scale-105/);
     }
 
     const defaultStatusMarkup = renderToStaticMarkup(
@@ -415,16 +490,50 @@ describe("Accessible focus rings, LearnView runStatus pills, and ShortcutsDialog
     expect(defaultStatusMarkup).toContain(">Loaded<");
   });
 
-  it("renders PatternSelector nav landmark with focus-ring padding and ShortcutsDialog with Simulate annotations and single-key toggle", () => {
+  it("renders PatternSelector nav landmark with currentColor spinner, WorkbenchToolbar active badge, MetricsCharts hover border ownership, and ShortcutsDialog", () => {
     const selectorMarkup = renderToStaticMarkup(
       createElement(PatternSelector, {
         selected: "saga",
         onSelect: () => {},
+        isRunning: true,
       }),
     );
     expect(selectorMarkup).toContain('<nav aria-label="Patterns"');
     expect(selectorMarkup).toContain('data-arrow-nav="true"');
     expect(selectorMarkup).toContain("px-1.5 py-1");
+    expect(selectorMarkup).toContain("sdp-spinner");
+    expect(selectorMarkup).toContain("border-t-current");
+    expect(selectorMarkup).not.toContain("border-t-white");
+
+    const toolbarMarkup = renderToStaticMarkup(
+      createElement(WorkbenchToolbar, {
+        selectedPattern: "saga",
+        workbenchTab: "compare",
+        onSelectTab: () => {},
+        hasBaseline: true,
+        speed: 1,
+        onSelectSpeed: () => {},
+        getShareUrl: () => "https://example.test",
+      }),
+    );
+    expect(toolbarMarkup).toContain("sdp-tab-badge");
+
+    const chartsMarkup = renderToStaticMarkup(
+      createElement(MetricsCharts, {
+        patternName: "rate-limiter",
+        latencySeries: [{ step: 1, p50: 12, p99: 28 }],
+        rateSeries: [{ step: 1, throughput: 10, errorRate: 5 }],
+        patternSeries: { bucket_level: [1, 0.5] },
+      }),
+    );
+    const chartCardClasses =
+      chartsMarkup.match(/class="sdp-chart-card[^"]*"/g) ?? [];
+    expect(chartCardClasses.length).toBe(3);
+    for (const cls of chartCardClasses) {
+      expect(cls).not.toContain("border-[var(--color-border-light)]");
+    }
+    expect(chartsMarkup).toContain("<linearGradient");
+    expect(chartsMarkup).toContain("<polygon");
 
     const shortcutsMarkup = renderToStaticMarkup(
       createElement(ShortcutsDialog, {

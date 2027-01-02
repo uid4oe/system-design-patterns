@@ -129,12 +129,12 @@ export const PatternSelector = memo(function PatternSelector({
                 reducedMotion ? (
                   <span
                     aria-hidden="true"
-                    className="h-2 w-2 rounded-full bg-white/90"
+                    className="sdp-status-dot h-2 w-2 rounded-full bg-current opacity-90"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="h-3 w-3 rounded-full border-[1.5px] border-white/40 border-t-white animate-spin-slow"
+                    className="sdp-spinner h-3 w-3 rounded-full border-[1.5px] border-current/40 border-t-current animate-spin-slow"
                   />
                 )
               )}

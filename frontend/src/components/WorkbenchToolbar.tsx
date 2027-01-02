@@ -262,7 +262,7 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
               {tab.label}
               {tab.id === "compare" && hasBaseline && (
                 <span
-                  className={`rounded-full px-1 text-[10px] font-bold ${
+                  className={`sdp-tab-badge rounded-full px-1 text-[10px] font-bold ${
                     active
                       ? "bg-white text-blue-700"
                       : "bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200"

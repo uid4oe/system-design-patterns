@@ -79,7 +79,7 @@
     --color-border: rgba(20, 20, 19, 0.10);
     --color-border-strong: rgba(20, 20, 19, 0.17);
     --color-border-light: rgba(20, 20, 19, 0.075);
-    --color-border-control: rgba(60, 58, 54, 0.36);
+    --color-border-control: rgba(60, 58, 54, 0.56);
 
     /* Ink & Accent */
     --color-text-primary: #141413;
@@ -273,19 +273,12 @@
     --chart-dot-halo: rgba(20, 20, 19, 0.16);
 
     --chart-sky: #0369a1;
-    --chart-sky-fill: rgba(3, 105, 161, 0.13);
     --chart-emerald: #047857;
-    --chart-emerald-fill: rgba(5, 150, 105, 0.14);
     --chart-amber: #b45309;
-    --chart-amber-fill: rgba(217, 119, 6, 0.13);
     --chart-red: #b91c1c;
-    --chart-red-fill: rgba(220, 38, 38, 0.13);
     --chart-violet: #6d28d9;
-    --chart-violet-fill: rgba(109, 40, 217, 0.13);
     --chart-indigo: #4338ca;
-    --chart-indigo-fill: rgba(67, 56, 202, 0.13);
     --chart-blue: #1d4ed8;
-    --chart-blue-fill: rgba(37, 99, 235, 0.13);
   }
 
   :root[data-theme="dark"],
@@ -358,7 +351,7 @@
     --color-border: rgba(255, 255, 255, 0.10);
     --color-border-strong: rgba(255, 255, 255, 0.17);
     --color-border-light: rgba(255, 255, 255, 0.08);
-    --color-border-control: rgba(255, 255, 255, 0.24);
+    --color-border-control: rgba(255, 255, 255, 0.34);
 
     /* Crisp Ink & Accessible Accent */
     --color-text-primary: #f4f4f5;
@@ -551,19 +544,12 @@
     --chart-dot-halo: rgba(255, 255, 255, 0.22);
 
     --chart-sky: #38bdf8;
-    --chart-sky-fill: rgba(56, 189, 248, 0.18);
     --chart-emerald: #34d399;
-    --chart-emerald-fill: rgba(52, 211, 153, 0.18);
     --chart-amber: #fbbf24;
-    --chart-amber-fill: rgba(251, 191, 36, 0.18);
     --chart-red: #f87171;
-    --chart-red-fill: rgba(248, 113, 113, 0.18);
     --chart-violet: #a78bfa;
-    --chart-violet-fill: rgba(167, 139, 250, 0.18);
     --chart-indigo: #818cf8;
-    --chart-indigo-fill: rgba(129, 140, 248, 0.18);
     --chart-blue: #60a5fa;
-    --chart-blue-fill: rgba(96, 165, 250, 0.18);
   }
 
   html {
@@ -641,6 +627,7 @@
       background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
       color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.14s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -674,6 +661,7 @@
   }
 
   .sdp-chart-card {
+    border: 1px solid var(--color-border-light);
     box-shadow: var(--surface-rim-card);
     transition:
       border-color 0.18s ease,
@@ -1171,15 +1159,57 @@
   }
 
   .sdp-dock-pill-active,
-  .sdp-primary-btn,
-  button[role="tab"][aria-selected="true"],
-  button[role="radio"][aria-checked="true"],
-  button[aria-current="page"] {
+  .sdp-primary-btn:not(:disabled),
+  button[role="tab"][aria-selected="true"]:not(:disabled),
+  button[role="radio"][aria-checked="true"]:not(:disabled),
+  button[aria-current="page"]:not(:disabled) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
     border: 1px solid Highlight;
     box-shadow: none;
+  }
+
+  .sdp-primary-btn:disabled,
+  button:disabled .sdp-primary-btn,
+  button[role="radio"][aria-checked="true"]:disabled {
+    forced-color-adjust: auto;
+    background-color: ButtonFace;
+    background-image: none;
+    color: GrayText;
+    border: 1px solid;
+    border-color: GrayText;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .sdp-dock-pill:focus-visible,
+  .sdp-dock-pill-active:focus-visible,
+  .sdp-primary-btn:focus-visible,
+  button[role="tab"][aria-selected="true"]:focus-visible,
+  button[role="radio"]:focus-visible,
+  button[role="radio"][aria-checked="true"]:focus-visible,
+  button[aria-current="page"]:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  button[role="tab"][aria-selected="true"] .sdp-tab-badge {
+    forced-color-adjust: auto;
+    background: HighlightText;
+    color: Highlight;
+    border: 1px solid currentColor;
+  }
+
+  .sdp-status-dot {
+    background-color: currentColor;
+    opacity: 1;
+  }
+
+  .sdp-spinner {
+    border-color: transparent;
+    border-top-color: currentColor;
+    border-right-color: currentColor;
   }
 
   .arch-edge-normal,

@@ -135,7 +135,7 @@ const STATE_STYLES: Record<string, StateStyle> = {
 
 export const SIMULATION_NODE_WIDTH = 192;
 
-interface SimulationNodeData extends TopologyNode {
+export interface SimulationNodeData extends TopologyNode {
   isActiveTarget: boolean;
   isSelected: boolean;
   isPartitionedTarget: boolean;
@@ -152,7 +152,7 @@ function getStateStyle(state: string): StateStyle {
     : STATE_STYLES["idle"]!;
 }
 
-const SimulationNodeComponent = memo(function SimulationNodeComponent({
+export const SimulationNodeComponent = memo(function SimulationNodeComponent({
   data,
 }: NodeProps) {
   const nodeData = data as unknown as SimulationNodeData;
@@ -176,37 +176,6 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
 
   return (
     <>
-      {nodeData.hasTargetHandle && (
-        <Handle
-          type="target"
-          position={Position.Left}
-          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-      {nodeData.hasTopTargetHandle && (
-        <Handle
-          id="target-top"
-          type="target"
-          position={Position.Top}
-          style={{ background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-      {nodeData.hasBottomTargetHandle && (
-        <Handle
-          id="target-bottom"
-          type="target"
-          position={Position.Bottom}
-          style={{ background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-      {nodeData.hasSourceHandle && (
-        <Handle
-          type="source"
-          position={Position.Right}
-          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
-        />
-      )}
-
       <div
         className="sdp-node-card"
         data-fault-ring={faultRingTone}
@@ -338,6 +307,37 @@ const SimulationNodeComponent = memo(function SimulationNodeComponent({
         </div>
       )}
       </div>
+
+      {nodeData.hasTargetHandle && (
+        <Handle
+          type="target"
+          position={Position.Left}
+          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasTopTargetHandle && (
+        <Handle
+          id="target-top"
+          type="target"
+          position={Position.Top}
+          style={{ background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasBottomTargetHandle && (
+        <Handle
+          id="target-bottom"
+          type="target"
+          position={Position.Bottom}
+          style={{ background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
+      {nodeData.hasSourceHandle && (
+        <Handle
+          type="source"
+          position={Position.Right}
+          style={{ top: handleTop, background: style.border, border: "none", width: 7, height: 7 }}
+        />
+      )}
     </>
   );
 });
