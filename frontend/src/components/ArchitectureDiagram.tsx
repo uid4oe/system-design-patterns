@@ -321,7 +321,11 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                 markerHeight="9"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 8 4.5 L 0 8 z" fill={EDGE_PALETTES[style].stroke} />
+                <path
+                  d="M 0 1 L 8 4.5 L 0 8 z"
+                  fill={EDGE_PALETTES[style].stroke}
+                  className={`arch-marker-${style}`}
+                />
               </marker>
             ))}
           </defs>
@@ -333,6 +337,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                 d={d}
                 fill="none"
                 stroke={palette.stroke}
+                className={`arch-edge-${edge.style}`}
                 strokeWidth={1.85}
                 strokeDasharray={palette.dashArray}
                 strokeLinecap="round"
@@ -353,6 +358,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                     rx={9.5}
                     fill={palette.pillBg}
                     stroke={palette.pillBorder}
+                    className={`arch-pill-${edge.style}-box`}
                     strokeWidth={1.1}
                   />
                   <text
@@ -360,6 +366,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                     y={ly + 3.5}
                     textAnchor="middle"
                     fill={palette.pillText}
+                    className={`arch-pill-${edge.style}-text`}
                     fontSize="10"
                     fontWeight="600"
                     fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -390,6 +397,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                     rx={radius}
                     fill={palette.fill}
                     stroke={palette.stroke}
+                    className={`arch-node-${node.tone}-box`}
                     strokeWidth={1.75}
                   />
                   {!isPill && (
@@ -400,6 +408,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                       height={Math.max(12, node.height - 16)}
                       rx={1.5}
                       fill={palette.accent}
+                      className={`arch-node-${node.tone}-accent`}
                     />
                   )}
                   <text
@@ -407,6 +416,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                     y={hasSub ? node.y + node.height / 2 - 4 : node.y + node.height / 2 + 4}
                     textAnchor="middle"
                     fill={palette.label}
+                    className={`arch-node-${node.tone}-label`}
                     fontSize="12"
                     fontWeight="700"
                     fontFamily="system-ui, -apple-system, Segoe UI, sans-serif"
@@ -419,6 +429,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                       y={node.y + node.height / 2 + 12}
                       textAnchor="middle"
                       fill={palette.sublabel}
+                      className={`arch-node-${node.tone}-sublabel`}
                       fontSize="10"
                       fontWeight="500"
                       fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -451,6 +462,7 @@ export const ArchitectureDiagram = memo(function ArchitectureDiagram({
                     x2="17"
                     y2="4"
                     stroke={p.stroke}
+                    className={`arch-edge-${style}`}
                     strokeWidth="2"
                     strokeDasharray={p.dashArray}
                     strokeLinecap="round"

@@ -75,13 +75,13 @@ export class ErrorBoundary extends Component<
         role="alert"
         className={
           compact
-            ? "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3 py-2.5 text-[12px] text-red-900"
-            : "flex flex-1 min-h-[180px] flex-col items-center justify-center gap-3 rounded-2xl border border-red-200 bg-red-50/90 p-5 text-center text-red-900"
+            ? "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 dark:border-red-500/35 bg-red-50/90 dark:bg-red-950/60 px-3 py-2.5 text-[12px] text-red-900 dark:text-red-100"
+            : "flex flex-1 min-h-[180px] flex-col items-center justify-center gap-3 rounded-2xl border border-red-200 dark:border-red-500/35 bg-red-50/90 dark:bg-red-950/60 p-5 text-center text-red-900 dark:text-red-100"
         }
       >
         <div className={compact ? "min-w-0 flex-1 space-y-0.5" : "max-w-sm space-y-1"}>
-          <p className="m-0 text-[13px] font-semibold text-red-950">{heading}</p>
-          <p className="m-0 text-[11.5px] text-red-800">
+          <p className="m-0 text-[13px] font-semibold text-red-950 dark:text-red-100">{heading}</p>
+          <p className="m-0 text-[11.5px] text-red-800 dark:text-red-200">
             Recover this section or reload the page to continue.
           </p>
         </div>
@@ -97,7 +97,7 @@ export class ErrorBoundary extends Component<
           <button
             type="button"
             onClick={this.handleReloadPage}
-            className="min-h-11 lg:min-h-8 rounded-xl border border-red-300 bg-white px-3.5 py-2 lg:py-1.5 text-[12px] lg:text-[11.5px] font-semibold text-red-900 hover:bg-red-100/70 transition motion-safe:active:scale-[0.98]"
+            className="min-h-11 lg:min-h-8 rounded-xl border border-red-300 dark:border-red-500/40 bg-[var(--color-surface-elevated)] px-3.5 py-2 lg:py-1.5 text-[12px] lg:text-[11.5px] font-semibold text-red-900 dark:text-red-200 hover:bg-red-100/70 dark:hover:bg-red-900/50 transition motion-safe:active:scale-[0.98]"
           >
             Reload page
           </button>

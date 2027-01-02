@@ -1,7 +1,9 @@
 import { memo } from "react";
 import { IS_STANDALONE } from "../engine/local-registry.ts";
+import type { Theme } from "../engine/theme.ts";
 import type { AppView } from "../engine/url-state.ts";
 import type { EngineMode } from "../types.ts";
+import { MoonIcon, SunIcon } from "./UiIcons.tsx";
 
 export type MobileView = "learn" | "lab";
 
@@ -10,6 +12,8 @@ export interface AppHeaderProps {
   mobileView: MobileView;
   effectiveMode: EngineMode;
   isComputing: boolean;
+  theme?: Theme;
+  onToggleTheme?: () => void;
   onChangeAppView: (view: AppView) => void;
   onChangeMobileView: (view: MobileView) => void;
   onChangeEngineMode: (mode: EngineMode) => void;
@@ -21,11 +25,18 @@ export const AppHeader = memo(function AppHeader({
   mobileView,
   effectiveMode,
   isComputing,
+  theme = "light",
+  onToggleTheme,
   onChangeAppView,
   onChangeMobileView,
   onChangeEngineMode,
   onOpenShortcuts,
 }: AppHeaderProps) {
+  const isDark = theme === "dark";
+  const themeToggleLabel = isDark
+    ? "Switch to light mode"
+    : "Switch to dark mode";
+
   return (
     <header className="shrink-0 flex items-center justify-between gap-2 px-2 sm:px-3 py-1 flex-wrap">
       <div className="flex items-center gap-2 min-w-0">
@@ -36,7 +47,7 @@ export const AppHeader = memo(function AppHeader({
           href="https://github.com/uid4oe/system-design-patterns"
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 inline-flex items-center justify-center text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04] transition motion-safe:active:scale-[0.96] shrink-0 rounded-lg"
+          className="min-h-11 min-w-11 lg:min-h-7 lg:min-w-7 inline-flex items-center justify-center text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition motion-safe:active:scale-[0.96] shrink-0 rounded-lg"
           title="uid4oe/system-design-patterns"
           aria-label="GitHub repository (opens in new tab)"
         >
@@ -63,7 +74,7 @@ export const AppHeader = memo(function AppHeader({
             title="Pattern Comparison Matrix (shortcut O)"
             className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] ${
               appView === "overview"
-                ? "bg-[var(--color-accent)] text-white shadow-xs"
+                ? "bg-[var(--color-accent-solid)] text-white"
                 : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             }`}
           >
@@ -76,7 +87,7 @@ export const AppHeader = memo(function AppHeader({
             title="Interactive Simulation Lab (shortcut O)"
             className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] ${
               appView === "lab"
-                ? "bg-[var(--color-accent)] text-white shadow-xs"
+                ? "bg-[var(--color-accent-solid)] text-white"
                 : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             }`}
           >
@@ -98,7 +109,7 @@ export const AppHeader = memo(function AppHeader({
               onClick={() => onChangeMobileView("learn")}
               className={`min-h-11 rounded-lg px-3 py-2 font-semibold transition motion-safe:active:scale-[0.98] ${
                 mobileView === "learn"
-                  ? "bg-slate-800 text-white shadow-xs"
+                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
@@ -112,7 +123,7 @@ export const AppHeader = memo(function AppHeader({
               onClick={() => onChangeMobileView("lab")}
               className={`min-h-11 rounded-lg px-3 py-2 font-semibold transition motion-safe:active:scale-[0.98] ${
                 mobileView === "lab"
-                  ? "bg-slate-800 text-white shadow-xs"
+                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
@@ -134,7 +145,7 @@ export const AppHeader = memo(function AppHeader({
               aria-pressed={effectiveMode === "browser"}
               className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] disabled:opacity-40 ${
                 effectiveMode === "browser"
-                  ? "bg-[var(--color-accent)] text-white shadow-xs"
+                  ? "bg-[var(--color-accent-solid)] text-white"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
@@ -147,7 +158,7 @@ export const AppHeader = memo(function AppHeader({
               aria-pressed={effectiveMode === "server"}
               className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 font-semibold transition motion-safe:active:scale-[0.98] disabled:opacity-40 ${
                 effectiveMode === "server"
-                  ? "bg-[var(--color-accent)] text-white shadow-xs"
+                  ? "bg-[var(--color-accent-solid)] text-white"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
@@ -155,6 +166,20 @@ export const AppHeader = memo(function AppHeader({
             </button>
           </div>
         )}
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={themeToggleLabel}
+          title={themeToggleLabel}
+          className="inline-flex h-11 w-11 lg:h-7 lg:w-7 items-center justify-center rounded-xl glass-strong text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition motion-safe:active:scale-[0.96]"
+        >
+          {isDark ? (
+            <SunIcon className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
+          ) : (
+            <MoonIcon className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
+          )}
+        </button>
 
         <button
           type="button"

@@ -85,13 +85,13 @@ function eventColor(type: SimulationEvent["type"]): string {
     case "request_flow":
       return "text-[var(--color-text-secondary)]";
     case "node_state_change":
-      return "text-amber-800";
+      return "text-amber-800 dark:text-amber-300";
     case "error":
-      return "text-red-700";
+      return "text-red-700 dark:text-red-400";
     case "done":
-      return "text-emerald-700 font-medium";
+      return "text-emerald-700 dark:text-emerald-400 font-medium";
     case "metric":
-      return "text-indigo-700";
+      return "text-indigo-700 dark:text-indigo-400";
     default:
       return "text-[var(--color-text-tertiary)]";
   }
@@ -195,7 +195,7 @@ export const EventLogList = memo(function EventLogList({
         <button
           type="button"
           onClick={onClearFilters}
-          className="min-h-11 lg:min-h-6 rounded-md border border-[var(--color-border-control)] bg-white px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition-colors"
+          className="min-h-11 lg:min-h-6 rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition-colors"
         >
           Clear filters
         </button>
@@ -217,7 +217,9 @@ export const EventLogList = memo(function EventLogList({
             <div
               key={step}
               className={`rounded-sm ${
-                isActive ? "bg-blue-50/90 ring-1 ring-inset ring-blue-200/80" : ""
+                isActive
+                  ? "bg-blue-50/90 dark:bg-blue-500/15 ring-1 ring-inset ring-blue-200/80 dark:ring-blue-400/35"
+                  : ""
               }`}
             >
               <button
@@ -225,7 +227,7 @@ export const EventLogList = memo(function EventLogList({
                 onClick={() => onSeekStep(step)}
                 aria-current={isActive ? "step" : undefined}
                 title={`Jump timeline to step #${step}`}
-                className={`w-full text-left font-mono text-[12px] lg:text-[10.5px] leading-[18px] min-h-11 lg:min-h-[18px] py-2 lg:py-0 flex items-start gap-1.5 rounded-sm px-1 hover:bg-black/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] transition-colors ${eventColor(event.type)}`}
+                className={`w-full text-left font-mono text-[12px] lg:text-[10.5px] leading-[18px] min-h-11 lg:min-h-[18px] py-2 lg:py-0 flex items-start gap-1.5 rounded-sm px-1 hover:bg-[var(--color-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] transition-colors ${eventColor(event.type)}`}
               >
                 <span className="shrink-0 text-[9.5px] tabular-nums text-[var(--color-text-tertiary)] min-w-[24px] text-right">
                   #{step}
@@ -244,7 +246,9 @@ export const EventLogList = memo(function EventLogList({
             key={step}
             aria-current={isActive ? "step" : undefined}
             className={`font-mono text-[10.5px] leading-[18px] min-h-[18px] flex items-start gap-1.5 rounded-sm px-1 ${
-              isActive ? "bg-blue-50/90 ring-1 ring-inset ring-blue-200/80" : ""
+              isActive
+                ? "bg-blue-50/90 dark:bg-blue-500/15 ring-1 ring-inset ring-blue-200/80 dark:ring-blue-400/35"
+                : ""
             } ${eventColor(event.type)}`}
           >
             <span className="shrink-0 text-[9.5px] tabular-nums text-[var(--color-text-tertiary)] min-w-[24px] text-right">
@@ -507,7 +511,7 @@ export const EventLog = memo(function EventLog({
 
       {/* Header with collapse toggle, filters, search, export, or collapsed 1-line preview */}
       <div
-        className={`sdp-eventlog-bar shrink-0 flex items-center justify-between gap-x-2 gap-y-1.5 px-3 py-1.5 bg-white/55 ${
+        className={`sdp-eventlog-bar shrink-0 flex items-center justify-between gap-x-2 gap-y-1.5 px-3 py-1.5 bg-[var(--color-surface-bar)] ${
           open ? "flex-wrap border-b border-[var(--color-border-light)]" : ""
         }`}
       >
@@ -530,7 +534,7 @@ export const EventLog = memo(function EventLog({
           </button>
 
           {!open && hasActiveFilter && (
-            <span className="shrink-0 rounded bg-blue-50 border border-blue-200/80 px-1.5 py-0 text-[9.5px] font-medium text-blue-700">
+            <span className="shrink-0 rounded bg-blue-50 dark:bg-blue-950/65 border border-blue-200/80 dark:border-blue-500/35 px-1.5 py-0 text-[9.5px] font-medium text-blue-700 dark:text-blue-200">
               {filter !== "all" ? filter : "filtered"}
             </span>
           )}
@@ -579,10 +583,10 @@ export const EventLog = memo(function EventLog({
                   onKeyDown={(event) => handleFilterKeyDown(event, index)}
                   className={`min-h-11 lg:min-h-6 inline-flex items-center shrink-0 rounded-md px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium tabular-nums transition-colors motion-safe:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                     active
-                      ? "bg-[var(--color-accent)] text-white focus-visible:ring-offset-1"
+                      ? "bg-[var(--color-accent-solid)] text-white focus-visible:ring-offset-1"
                       : emphasizeErrors
-                        ? "bg-red-50/85 text-red-700 border border-red-200/80 font-semibold hover:bg-red-100/80"
-                        : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04]"
+                        ? "bg-red-50/85 dark:bg-red-950/65 text-red-700 dark:text-red-300 border border-red-200/80 dark:border-red-500/35 font-semibold hover:bg-red-100/80 dark:hover:bg-red-950/90"
+                        : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
                   {opt.label} ({count})
@@ -625,7 +629,7 @@ export const EventLog = memo(function EventLog({
                       searchInputRef.current?.focus();
                     }}
                     aria-label="Clear event search"
-                    className="absolute right-0 lg:right-1 inline-flex h-11 w-11 lg:h-4 lg:w-4 items-center justify-center rounded text-[14px] lg:text-[11px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.06]"
+                    className="absolute right-0 lg:right-1 inline-flex h-11 w-11 lg:h-4 lg:w-4 items-center justify-center rounded text-[14px] lg:text-[11px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
                   >
                     ×
                   </button>
@@ -639,10 +643,10 @@ export const EventLog = memo(function EventLog({
                 aria-label={copyAriaLabel}
                 className={`min-h-11 lg:min-h-6 inline-flex items-center rounded-md border px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium disabled:opacity-40 transition-colors ${
                   copyFeedback === "copied"
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
                     : copyFeedback === "failed"
-                      ? "border-amber-300 bg-amber-50 text-amber-900"
-                      : "border-[var(--color-border-control)] bg-white/85 text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
+                      ? "border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200"
+                      : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
                 }`}
               >
                 {copyFeedback === "copied"
@@ -657,7 +661,7 @@ export const EventLog = memo(function EventLog({
                 onClick={handleExportJson}
                 disabled={filtered.length === 0}
                 aria-label="JSON — export filtered events"
-                className="min-h-11 lg:min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-white/85 px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-slate-400 disabled:opacity-40 transition-colors"
+                className="min-h-11 lg:min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] disabled:opacity-40 transition-colors"
               >
                 JSON
               </button>

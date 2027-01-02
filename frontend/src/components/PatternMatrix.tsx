@@ -67,15 +67,15 @@ export function filterPatternMatrix<T extends PatternMatrixSummary>(
 }
 
 const COMPLEXITY_BADGES: Record<PatternComplexity, string> = {
-  Low: "bg-emerald-50 text-emerald-800 border-emerald-200/90",
-  Medium: "bg-amber-50 text-amber-800 border-amber-200/90",
-  High: "bg-rose-50 text-rose-800 border-rose-200/90",
+  Low: "bg-emerald-50 text-emerald-800 border-emerald-200/90 dark:bg-emerald-950/65 dark:text-emerald-200 dark:border-emerald-500/35",
+  Medium: "bg-amber-50 text-amber-800 border-amber-200/90 dark:bg-amber-950/65 dark:text-amber-200 dark:border-amber-500/35",
+  High: "bg-rose-50 text-rose-800 border-rose-200/90 dark:bg-rose-950/65 dark:text-rose-200 dark:border-rose-500/35",
 };
 
 const CATEGORY_BADGES: Record<PatternCategory, string> = {
-  resilience: "bg-blue-50 text-blue-800 border-blue-200/80",
-  "traffic-messaging": "bg-indigo-50 text-indigo-800 border-indigo-200/80",
-  "data-transactions": "bg-violet-50 text-violet-800 border-violet-200/80",
+  resilience: "bg-blue-50 text-blue-800 border-blue-200/80 dark:bg-blue-950/65 dark:text-blue-200 dark:border-blue-500/35",
+  "traffic-messaging": "bg-indigo-50 text-indigo-800 border-indigo-200/80 dark:bg-indigo-950/65 dark:text-indigo-200 dark:border-indigo-500/35",
+  "data-transactions": "bg-violet-50 text-violet-800 border-violet-200/80 dark:bg-violet-950/65 dark:text-violet-200 dark:border-violet-500/35",
 };
 
 interface PatternMatrixProps {
@@ -216,7 +216,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                 disabled={actionsDisabled}
                 onClick={() => onTryExperiment(pattern.name, scenario)}
                 aria-label={`Run Experiment: ${scenario.label} for ${pattern.displayName}`}
-                className="w-full min-h-11 lg:min-h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-subtle)] px-3 py-2 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white hover:border-[var(--color-accent)] transition motion-safe:active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full min-h-11 lg:min-h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-subtle)] px-3 py-2 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-solid)] hover:text-white hover:border-[var(--color-accent-solid)] transition motion-safe:active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <PlayIcon className="h-3.5 w-3.5" strokeWidth={2.2} />
                 Run Experiment
@@ -241,7 +241,7 @@ export const PatternMatrix = memo(function PatternMatrix({
             </p>
           </div>
 
-          <div className="flex items-center w-full sm:w-80 lg:w-72 rounded-xl bg-white/85 border border-[var(--color-border-control)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)] transition-colors">
+          <div className="flex items-center w-full sm:w-80 lg:w-72 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-control)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)] transition-colors">
             <div className="relative flex-1 min-w-0 flex items-center">
               <svg
                 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--color-text-tertiary)]"
@@ -280,7 +280,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                   }}
                   aria-label="Clear search query"
                   title="Clear search (Esc)"
-                  className="shrink-0 mr-0 lg:mr-1 inline-flex h-11 w-11 lg:h-5 lg:w-5 items-center justify-center rounded-md text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.05] transition-colors"
+                  className="shrink-0 mr-0 lg:mr-1 inline-flex h-11 w-11 lg:h-5 lg:w-5 items-center justify-center rounded-md text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
                 >
                   <CloseIcon className="h-3.5 w-3.5 lg:h-3 lg:w-3" strokeWidth={2.2} />
                 </button>
@@ -319,8 +319,8 @@ export const PatternMatrix = memo(function PatternMatrix({
                 onKeyDown={(event) => handleCategoryKeyDown(event, index)}
                 className={`min-h-11 lg:min-h-7 rounded-xl border px-3.5 lg:px-3 py-2 lg:py-1 text-[12.5px] lg:text-[11.5px] font-semibold tabular-nums transition motion-safe:active:scale-[0.98] ${
                   active
-                    ? "border-transparent bg-[var(--color-accent)] text-white shadow-xs"
-                    : "border-[var(--color-border-control)] bg-white/80 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white"
+                    ? "border-transparent bg-[var(--color-accent-solid)] text-white"
+                    : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)]"
                 }`}
               >
                 {opt.label}
@@ -331,7 +331,7 @@ export const PatternMatrix = memo(function PatternMatrix({
 
         {/* Empty state */}
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--color-border)] bg-white/60 px-4 py-10 text-center space-y-2.5">
+          <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-card)] px-4 py-10 text-center space-y-2.5">
             <p className="text-[13px] font-semibold text-[var(--color-text-primary)]">
               {category !== "all"
                 ? query.trim()
@@ -363,7 +363,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                   queueMicrotask(focusSearch);
                 }
               }}
-              className="min-h-11 lg:min-h-8 rounded-xl bg-[var(--color-accent)] px-4 lg:px-3.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-semibold text-white hover:bg-blue-700 transition motion-safe:active:scale-[0.98]"
+              className="min-h-11 lg:min-h-8 rounded-xl bg-[var(--color-accent-solid)] px-4 lg:px-3.5 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-semibold text-white hover:bg-[var(--color-accent-solid-hover)] transition motion-safe:active:scale-[0.98]"
             >
               Reset Filters
             </button>
@@ -371,7 +371,7 @@ export const PatternMatrix = memo(function PatternMatrix({
         ) : (
           <>
             {/* Desktop Comparison Table (>= xl) */}
-            <div className="hidden xl:block rounded-xl border border-[var(--color-border)] bg-white/82 overflow-hidden">
+            <div className="hidden xl:block rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-card)] overflow-hidden">
               <div
                 tabIndex={0}
                 role="region"
@@ -380,7 +380,7 @@ export const PatternMatrix = memo(function PatternMatrix({
               >
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--color-border)] bg-slate-50/90 text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-tertiary)]">
+                    <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-table-head)] text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-tertiary)]">
                       <th scope="col" className="py-2.5 px-3 w-[15%]">Pattern</th>
                       <th scope="col" className="py-2.5 px-3 w-[17%]">Failure-Isolation Role</th>
                       <th scope="col" className="py-2.5 px-3 w-[16%]">Consistency &amp; Latency</th>
@@ -394,7 +394,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                     {filtered.map((pattern) => (
                       <tr
                         key={pattern.name}
-                        className="hover:bg-blue-50/30 transition-colors align-top"
+                        className="hover:bg-[var(--color-accent-subtle)] transition-colors align-top"
                       >
                         <td className="py-3 px-3">
                           <div className="flex items-start gap-2">
@@ -454,7 +454,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                                   onClick={() => onOpenLab(slug)}
                                   title={`Open ${pairName} in Lab`}
                                   aria-label={`${pairName} — open in Lab`}
-                                  className="min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface-tertiary)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                   {pairName}
                                 </button>
@@ -469,7 +469,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                               disabled={actionsDisabled}
                               onClick={() => handleTrySignature(pattern.name)}
                               aria-label={`Try Experiment: signature scenario for ${pattern.displayName}`}
-                              className="w-full min-h-7 whitespace-nowrap rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white hover:border-[var(--color-accent)] transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="w-full min-h-7 whitespace-nowrap rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-solid)] hover:text-white hover:border-[var(--color-accent-solid)] transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               Try Experiment
                             </button>
@@ -478,7 +478,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                               disabled={actionsDisabled}
                               onClick={() => onOpenLab(pattern.name)}
                               aria-label={`Open Lab: ${pattern.displayName}`}
-                              className="w-full min-h-7 whitespace-nowrap rounded-lg border border-[var(--color-border-control)] bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="w-full min-h-7 whitespace-nowrap rounded-lg border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               Open Lab
                             </button>
@@ -496,7 +496,7 @@ export const PatternMatrix = memo(function PatternMatrix({
               {filtered.map((pattern) => (
                 <article
                   key={pattern.name}
-                  className="rounded-xl border border-[var(--color-border)] bg-white/85 p-3.5 space-y-2.5"
+                  className="rounded-xl border border-[var(--color-border)] glass-card p-3.5 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -570,7 +570,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                           onClick={() => onOpenLab(slug)}
                           title={`Open ${pairName} in Lab`}
                           aria-label={`${pairName} — open in Lab`}
-                          className="min-h-11 lg:min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-slate-50 px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="min-h-11 lg:min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface-tertiary)] px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition motion-safe:active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {pairName}
                         </button>
@@ -584,7 +584,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                       disabled={actionsDisabled}
                       onClick={() => handleTrySignature(pattern.name)}
                       aria-label={`Try Experiment: signature scenario for ${pattern.displayName}`}
-                      className="flex-1 min-h-11 lg:min-h-8 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-subtle)] px-3 py-2 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white hover:border-[var(--color-accent)] transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex-1 min-h-11 lg:min-h-8 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-subtle)] px-3 py-2 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-solid)] hover:text-white hover:border-[var(--color-accent-solid)] transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Try Experiment
                     </button>
@@ -593,7 +593,7 @@ export const PatternMatrix = memo(function PatternMatrix({
                       disabled={actionsDisabled}
                       onClick={() => onOpenLab(pattern.name)}
                       aria-label={`Open Lab: ${pattern.displayName}`}
-                      className="flex-1 min-h-11 lg:min-h-8 rounded-lg border border-[var(--color-border-control)] bg-white px-3 py-2 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex-1 min-h-11 lg:min-h-8 rounded-lg border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 py-2 lg:py-1.5 text-[12.5px] lg:text-[11.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50 transition motion-safe:active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Open Lab
                     </button>

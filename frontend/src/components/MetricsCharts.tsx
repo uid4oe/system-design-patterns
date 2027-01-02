@@ -28,36 +28,37 @@ export interface PrimarySeriesConfig {
   unit: string;
   asPercent?: boolean;
   color: string;
+  fill: string;
 }
 
 export const PRIMARY_SERIES_BY_PATTERN: Record<string, PrimarySeriesConfig[]> = {
   "rate-limiter": [
-    { key: "bucket_level", label: "Bucket Tokens", unit: "%", asPercent: true, color: "#0369a1" },
-    { key: "accept_ratio", label: "Accept Ratio", unit: "%", asPercent: true, color: "#047857" },
+    { key: "bucket_level", label: "Bucket Tokens", unit: "%", asPercent: true, color: "var(--chart-sky)", fill: "var(--chart-sky-fill)" },
+    { key: "accept_ratio", label: "Accept Ratio", unit: "%", asPercent: true, color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
   ],
   bulkhead: [
-    { key: "pool-a_utilization", label: "Pool-A Utilization", unit: "%", asPercent: true, color: "#b45309" },
-    { key: "pool-a_rejected", label: "Pool-A Rejections", unit: "", color: "#b91c1c" },
+    { key: "pool-a_utilization", label: "Pool-A Utilization", unit: "%", asPercent: true, color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
+    { key: "pool-a_rejected", label: "Pool-A Rejections", unit: "", color: "var(--chart-red)", fill: "var(--chart-red-fill)" },
   ],
   cqrs: [
-    { key: "projection_lag_ms", label: "Projection Lag", unit: "ms", color: "#6d28d9" },
-    { key: "stale_reads", label: "Stale Reads", unit: "", color: "#b45309" },
+    { key: "projection_lag_ms", label: "Projection Lag", unit: "ms", color: "var(--chart-violet)", fill: "var(--chart-violet-fill)" },
+    { key: "stale_reads", label: "Stale Reads", unit: "", color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
   ],
   "circuit-breaker": [
-    { key: "fast_fail_count", label: "Fast-Fail Rejections", unit: "", color: "#b91c1c" },
-    { key: "fast_fail_ratio", label: "Fast-Fail Ratio", unit: "%", asPercent: true, color: "#b45309" },
+    { key: "fast_fail_count", label: "Fast-Fail Rejections", unit: "", color: "var(--chart-red)", fill: "var(--chart-red-fill)" },
+    { key: "fast_fail_ratio", label: "Fast-Fail Ratio", unit: "%", asPercent: true, color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
   ],
   "load-balancer": [
-    { key: "healthy_backends", label: "Healthy Backends", unit: "", color: "#047857" },
-    { key: "request_spread_stddev", label: "Spread StdDev", unit: "", color: "#4338ca" },
+    { key: "healthy_backends", label: "Healthy Backends", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
+    { key: "request_spread_stddev", label: "Spread StdDev", unit: "", color: "var(--chart-indigo)", fill: "var(--chart-indigo-fill)" },
   ],
   "pub-sub": [
-    { key: "fan_out_count", label: "Fan-Out Deliveries", unit: "", color: "#1d4ed8" },
-    { key: "total_deliveries", label: "Total Deliveries", unit: "", color: "#047857" },
+    { key: "fan_out_count", label: "Fan-Out Deliveries", unit: "", color: "var(--chart-blue)", fill: "var(--chart-blue-fill)" },
+    { key: "total_deliveries", label: "Total Deliveries", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
   ],
   saga: [
-    { key: "completion_count", label: "Sagas Completed", unit: "", color: "#047857" },
-    { key: "rollback_count", label: "Sagas Rolled Back", unit: "", color: "#b45309" },
+    { key: "completion_count", label: "Sagas Completed", unit: "", color: "var(--chart-emerald)", fill: "var(--chart-emerald-fill)" },
+    { key: "rollback_count", label: "Sagas Rolled Back", unit: "", color: "var(--chart-amber)", fill: "var(--chart-amber-fill)" },
   ],
 };
 
@@ -199,7 +200,8 @@ export function pickPrimaryPatternSeries(
           key,
           label: key.replace(/[_-]/g, " "),
           unit: "",
-          color: "#4338ca",
+          color: "var(--chart-indigo)",
+          fill: "var(--chart-indigo-fill)",
         },
         values,
       };
@@ -432,14 +434,14 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
 
   return (
     <div
-      className={`sdp-chart-card relative flex flex-col rounded-lg border border-[var(--color-border-light)] bg-white/75 px-2.5 py-1.5${
+      className={`sdp-chart-card relative flex flex-col rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-chart)] px-2.5 py-1.5${
         className ? ` ${className}` : ""
       }`}
     >
       {clampedIndex !== null && xPct !== null && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-full mb-1.5 z-30 max-w-full truncate whitespace-nowrap rounded-md bg-slate-900/95 ring-1 ring-white/15 px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-white shadow-md"
+          className="pointer-events-none absolute bottom-full mb-1.5 z-30 max-w-full truncate whitespace-nowrap rounded-md bg-zinc-900/95 dark:bg-zinc-100/95 ring-1 ring-white/15 dark:ring-black/15 px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-white dark:text-zinc-950 shadow-md"
           style={tooltipStyle}
         >
           {formatTooltip(clampedIndex)}
@@ -466,7 +468,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
               className={
                 rightMaxMuted
                   ? "text-[var(--color-text-tertiary)]"
-                  : "text-red-700"
+                  : "text-red-700 dark:text-red-400"
               }
             >
               {rightMaxLabel}
@@ -503,7 +505,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
           }}
           onBlur={clearActiveIndex}
           onKeyDown={handleKeyDown}
-          className="sdp-chart-plot relative w-full h-11 touch-pan-y cursor-crosshair rounded border-y border-slate-200/70 bg-slate-50/35 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+          className="sdp-chart-plot relative w-full h-11 touch-pan-y cursor-crosshair rounded border-y border-[var(--color-border-light)] bg-[var(--color-surface-chart-plot)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
         >
           <span id={summaryId} className="sr-only">
             {summaryText}
@@ -519,7 +521,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
               y1={CHART_MID_Y}
               x2={CHART_WIDTH - CHART_PAD_X}
               y2={CHART_MID_Y}
-              stroke="rgba(100,116,139,0.22)"
+              stroke="var(--chart-grid)"
               strokeDasharray="2 2"
               vectorEffect="non-scaling-stroke"
             />
@@ -544,7 +546,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
             <>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 bottom-0 w-px bg-slate-500/60"
+                className="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--chart-crosshair)]"
                 style={{ left: `${xPct}%` }}
               />
               {renderedSeries.map(({ series: s, maxVal }) => {
@@ -559,7 +561,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
                   <span
                     key={`${s.label}-dot`}
                     aria-hidden="true"
-                    className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-white shadow-xs"
+                    className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[var(--chart-dot-ring)]"
                     style={{
                       left: `${xPct}%`,
                       top: `${yPct}%`,
@@ -609,15 +611,15 @@ export const MetricsCharts = memo(function MetricsCharts({
       {
         label: "p99",
         values: p99Values,
-        color: "#b45309",
-        fill: "rgba(217, 119, 6, 0.12)",
+        color: "var(--chart-amber)",
+        fill: "var(--chart-amber-fill)",
         maxOverride: latMax,
       },
       {
         label: "p50",
         values: p50Values,
-        color: "#047857",
-        fill: "rgba(5, 150, 105, 0.14)",
+        color: "var(--chart-emerald)",
+        fill: "var(--chart-emerald-fill)",
         maxOverride: latMax,
       },
     ];
@@ -637,14 +639,14 @@ export const MetricsCharts = memo(function MetricsCharts({
       {
         label: "throughput",
         values: rpsValues,
-        color: "#1d4ed8",
-        fill: "rgba(37, 99, 235, 0.12)",
+        color: "var(--chart-blue)",
+        fill: "var(--chart-blue-fill)",
         maxOverride: rpsMax,
       },
       {
         label: "errorRate",
         values: errValues,
-        color: "#b91c1c",
+        color: "var(--chart-red)",
         dashed: true,
         maxOverride: 100,
       },
@@ -670,7 +672,7 @@ export const MetricsCharts = memo(function MetricsCharts({
         label: primary.config.label,
         values: primary.values,
         color: primary.config.color,
-        fill: `${primary.config.color}20`,
+        fill: primary.config.fill,
         maxOverride: primary.config.asPercent ? primaryMax : undefined,
       },
     ];
@@ -710,12 +712,12 @@ export const MetricsCharts = memo(function MetricsCharts({
     if (!latencyData) return null;
     return (
       <>
-        <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-          <LegendSwatch color="#047857" />
+        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
+          <LegendSwatch color="var(--chart-emerald)" />
           <span>p50 {Math.round(latencyData.latestP50)}</span>
         </span>
-        <span className="inline-flex items-center gap-1 text-amber-800 font-semibold">
-          <LegendSwatch color="#b45309" />
+        <span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-300 font-semibold">
+          <LegendSwatch color="var(--chart-amber)" />
           <span>p99 {Math.round(latencyData.latestP99)}ms</span>
         </span>
       </>
@@ -726,17 +728,19 @@ export const MetricsCharts = memo(function MetricsCharts({
     if (!rateData) return null;
     return (
       <>
-        <span className="inline-flex items-center gap-1 text-blue-700 font-semibold">
-          <LegendSwatch color="#1d4ed8" />
+        <span className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold">
+          <LegendSwatch color="var(--chart-blue)" />
           <span>{formatChartValue(rateData.latestThroughput, " rps")}</span>
         </span>
         <span
           className={`inline-flex items-center gap-1 font-semibold ${
-            rateData.latestErrorRate > 0 ? "text-red-700" : "text-emerald-700"
+            rateData.latestErrorRate > 0
+              ? "text-red-700 dark:text-red-400"
+              : "text-emerald-700 dark:text-emerald-400"
           }`}
         >
           <LegendSwatch
-            color={rateData.latestErrorRate > 0 ? "#b91c1c" : "#047857"}
+            color={rateData.latestErrorRate > 0 ? "var(--chart-red)" : "var(--chart-emerald)"}
             dashed
           />
           <span>{formatErrorPct(rateData.latestErrorRate)}</span>

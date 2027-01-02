@@ -32,7 +32,7 @@ export const CollapsibleSection = memo(function CollapsibleSection({
           onClick={toggle}
           aria-expanded={isOpen}
           aria-controls={isOpen ? contentId : undefined}
-          className={`w-full min-h-11 lg:min-h-0 flex items-center gap-2.5 px-3.5 py-2.5 text-left hover:bg-black/[0.02] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] ${
+          className={`w-full min-h-11 lg:min-h-0 flex items-center gap-2.5 px-3.5 py-2.5 text-left hover:bg-[var(--color-surface-hover)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] ${
             isOpen ? "rounded-t-xl" : "rounded-xl"
           }`}
         >

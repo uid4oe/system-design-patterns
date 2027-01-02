@@ -143,13 +143,13 @@ export const MetricsPanel = memo(function MetricsPanel({
       : "";
 
   return (
-    <div className="bg-white/45">
+    <div className="bg-[var(--color-surface-bar)]">
       <div className="sdp-metrics-bar flex items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 flex-wrap">
         <div className="flex items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tabular-nums flex-wrap min-w-0">
           {isRunning && (
             <span className="flex items-center gap-1.5 text-[var(--color-accent)] font-sans font-semibold text-[10.5px]">
               <span
-                className={`w-1.5 h-1.5 rounded-full bg-blue-600 ${reducedMotion ? "" : "animate-pulse"}`}
+                className={`w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] ${reducedMotion ? "" : "animate-pulse"}`}
                 aria-hidden="true"
               />
               Live
@@ -161,12 +161,12 @@ export const MetricsPanel = memo(function MetricsPanel({
           </span>
           {hasMetrics ? (
             <span className="inline-flex items-center gap-0.5 text-[var(--color-text-secondary)]">
-              <span className="text-emerald-700 font-semibold">{okCount} ok</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{okCount} ok</span>
               <span className="text-[var(--color-text-tertiary)]" aria-hidden="true">/</span>
               <span
                 className={
                   errCount > 0
-                    ? "text-red-700 font-semibold"
+                    ? "text-red-700 dark:text-red-400 font-semibold"
                     : "text-[var(--color-text-tertiary)]"
                 }
               >
@@ -176,10 +176,10 @@ export const MetricsPanel = memo(function MetricsPanel({
           ) : (
             <span className="text-[var(--color-text-tertiary)]">—</span>
           )}
-          <span className={hasMetrics ? "text-emerald-700 font-medium" : "text-[var(--color-text-tertiary)]"}>
+          <span className={hasMetrics ? "text-emerald-700 dark:text-emerald-400 font-medium" : "text-[var(--color-text-tertiary)]"}>
             p50 {hasMetrics ? formatMsReadout(metrics.p50LatencyMs) : "—"}
           </span>
-          <span className={hasMetrics ? "text-amber-800 font-medium" : "text-[var(--color-text-tertiary)]"}>
+          <span className={hasMetrics ? "text-amber-800 dark:text-amber-300 font-medium" : "text-[var(--color-text-tertiary)]"}>
             p99 {hasMetrics ? formatMsReadout(metrics.p99LatencyMs) : "—"}
           </span>
           <span className={hasMetrics ? "text-[var(--color-accent)] font-medium" : "text-[var(--color-text-tertiary)]"}>
@@ -190,8 +190,8 @@ export const MetricsPanel = memo(function MetricsPanel({
               !hasMetrics
                 ? "text-[var(--color-text-tertiary)]"
                 : Number(errorRate) > 5
-                  ? "text-red-700 font-semibold"
-                  : "text-emerald-700 font-medium"
+                  ? "text-red-700 dark:text-red-400 font-semibold"
+                  : "text-emerald-700 dark:text-emerald-400 font-medium"
             }
           >
             {hasMetrics ? `${errorRate}% err` : "— err"}
@@ -203,7 +203,7 @@ export const MetricsPanel = memo(function MetricsPanel({
                   ? `Recoverable simulation faults (latest: ${lastFaultMessage})`
                   : "Recoverable simulation faults (expected during fault injection or throttling)"
               }
-              className="rounded-full bg-amber-50 border border-amber-300/80 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-amber-800"
+              className="rounded-full bg-amber-50 dark:bg-amber-950/65 border border-amber-300/80 dark:border-amber-500/35 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-amber-800 dark:text-amber-200"
             >
               {recoverableFaults} {recoverableFaults === 1 ? "fault" : "faults"}
             </span>
@@ -228,9 +228,9 @@ export const MetricsPanel = memo(function MetricsPanel({
                 className={`inline-flex items-center gap-1 min-h-11 lg:min-h-6 rounded-md border px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium transition-colors motion-safe:active:scale-[0.98] ${
                   isBaselinePinned
                     ? showPinHighlight
-                      ? "border-emerald-400 bg-emerald-100/90 text-emerald-900 ring-2 ring-emerald-400/40"
-                      : "border-emerald-300 bg-emerald-50/90 text-emerald-800 hover:bg-emerald-100/80"
-                    : "border-[var(--color-border-control)] bg-white/85 text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/40"
+                      ? "border-emerald-400 dark:border-emerald-400/60 bg-emerald-100/90 dark:bg-emerald-950/75 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-400/40"
+                      : "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/80"
+                    : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
                 }`}
               >
                 {isBaselinePinned && <CheckIcon className="h-3 w-3 shrink-0" />}
@@ -243,7 +243,7 @@ export const MetricsPanel = memo(function MetricsPanel({
                 onClick={() => setChartsOpen((prev) => !prev)}
                 aria-expanded={chartsOpen}
                 aria-controls={chartsOpen ? chartsRegionId : undefined}
-                className="inline-flex items-center gap-1 min-h-11 lg:min-h-6 rounded-md px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04] transition-colors"
+                className="inline-flex items-center gap-1 min-h-11 lg:min-h-6 rounded-md px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
               >
                 Charts
                 <ChevronDownIcon
@@ -260,7 +260,7 @@ export const MetricsPanel = memo(function MetricsPanel({
           {customEntries.map(([name, entry]) => (
             <span
               key={name}
-              className="inline-flex items-center gap-1 rounded-full bg-slate-100/95 border border-slate-200/90 px-2 py-0.5 text-[10px]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-pill)] border border-[var(--color-border)] px-2 py-0.5 text-[10px]"
             >
               <span className="text-[var(--color-text-tertiary)] font-medium">
                 {formatCustomMetricLabel(name)}
@@ -284,7 +284,7 @@ export const MetricsPanel = memo(function MetricsPanel({
               }
               className="group min-h-11 -my-2.5 lg:min-h-6 lg:my-0 inline-flex items-center rounded-full focus-visible:outline-none"
             >
-              <span className="inline-flex items-center rounded-full border border-[var(--color-border-control)] bg-white/85 px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/50 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] transition-colors">
+              <span className="inline-flex items-center rounded-full border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/50 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] transition-colors">
                 {showAllPills ? "Less" : `+${hiddenCustomCount} more`}
               </span>
             </button>

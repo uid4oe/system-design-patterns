@@ -116,10 +116,10 @@ export const PatternSelector = memo(function PatternSelector({
               disabled={isComputing && !isActive}
               className={`min-h-11 lg:min-h-0 shrink-0 rounded-xl px-3 lg:px-2.5 py-2 lg:py-1.5 text-[12.5px] lg:text-[12px] font-medium transition duration-150 motion-safe:active:scale-[0.98] flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                 isActive
-                  ? "bg-[var(--color-accent)] text-white shadow-sm shadow-blue-500/20 focus-visible:ring-offset-1"
+                  ? "bg-[var(--color-accent-solid)] text-white focus-visible:ring-offset-1"
                   : isComputing
                     ? "text-[var(--color-text-tertiary)] opacity-40 cursor-not-allowed"
-                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
               }`}
               title={`${pattern.displayName} (shortcut ${index + 1}) — ${pattern.description}`}
             >
@@ -146,13 +146,13 @@ export const PatternSelector = memo(function PatternSelector({
       {overflow.left && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-white/90 to-transparent rounded-l-xl"
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[var(--color-fade-surface)] to-transparent rounded-l-xl"
         />
       )}
       {overflow.right && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white/90 to-transparent rounded-r-xl"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[var(--color-fade-surface)] to-transparent rounded-r-xl"
         />
       )}
     </nav>

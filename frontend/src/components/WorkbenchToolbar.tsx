@@ -235,7 +235,7 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
         : "Share — copy link";
 
   return (
-    <div className="relative z-30 shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[var(--color-border-light)] bg-white/60 flex-wrap">
+    <div className="relative z-30 shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[var(--color-border-light)] bg-[var(--color-surface-bar)] flex-wrap">
       <div role="tablist" aria-label="Workbench mode" className="flex items-center gap-1">
         {WORKBENCH_TABS.map((tab, index) => {
           const active = workbenchTab === tab.id;
@@ -255,15 +255,17 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
               onKeyDown={(event) => handleWorkbenchTabKeyDown(event, index)}
               className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 text-[12.5px] lg:text-[11.5px] font-semibold transition motion-safe:active:scale-[0.98] flex items-center gap-1.5 ${
                 active
-                  ? "bg-[var(--color-accent)] text-white shadow-xs"
-                  : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04]"
+                  ? "bg-[var(--color-accent-solid)] text-white"
+                  : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
               }`}
             >
               {tab.label}
               {tab.id === "compare" && hasBaseline && (
                 <span
                   className={`rounded-full px-1 text-[10px] font-bold ${
-                    active ? "bg-white text-blue-700" : "bg-blue-100 text-blue-800"
+                    active
+                      ? "bg-white text-blue-700"
+                      : "bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200"
                   }`}
                 >
                   A
@@ -295,8 +297,8 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
                     opt.value === "instant" ? "font-sans" : "font-mono tabular-nums"
                   } ${
                     active
-                      ? "bg-slate-800 text-white"
-                      : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.04]"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                      : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
                   {opt.label}
@@ -322,10 +324,10 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
             title="Copy shareable URL with current parameters & autorun"
             className={`min-w-[74px] min-h-11 lg:min-h-6 inline-flex items-center justify-center gap-1 rounded-lg border px-3 lg:px-2 py-2 lg:py-1 text-[12px] lg:text-[10.5px] font-semibold transition motion-safe:active:scale-[0.98] ${
               shareFeedback === "copied"
-                ? "border-emerald-300 bg-emerald-50/85 text-emerald-800"
+                ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/85 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
                 : shareFeedback === "fallback"
-                  ? "border-amber-300 bg-amber-50/90 text-amber-900"
-                  : "border-[var(--color-border-control)] bg-white/85 text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
+                  ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/90 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200"
+                  : "border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]/50"
             }`}
           >
             {shareFeedback === "copied" ? (
@@ -372,17 +374,17 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
           data-dismissible-overlay="true"
           data-overlay-layer="popover"
           onBlur={handleSharePopoverBlur}
-          className="absolute top-full right-3 z-40 mt-1.5 w-72 max-w-[calc(100%-1.5rem)] rounded-xl border border-amber-300/90 bg-white/95 p-2.5 shadow-lg backdrop-blur-md space-y-1.5 animate-fade-in"
+          className="absolute top-full right-3 z-40 mt-1.5 w-72 max-w-[calc(100%-1.5rem)] rounded-xl border border-amber-300/90 dark:border-amber-500/40 sdp-popover-surface p-2.5 backdrop-blur-md space-y-1.5 animate-fade-in"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-amber-950">
+            <span className="text-[11px] font-semibold text-amber-950 dark:text-amber-200">
               Copy shareable URL
             </span>
             <button
               type="button"
               onClick={() => dismissShareFallback(true)}
               aria-label="Close shareable URL popover"
-              className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-black/[0.05] transition-colors"
+              className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
             >
               <CloseIcon className="h-3.5 w-3.5" />
             </button>
@@ -395,7 +397,7 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
             aria-label="Shareable scenario URL"
             onFocus={(e) => e.currentTarget.select()}
             onClick={(e) => e.currentTarget.select()}
-            className="w-full min-h-11 lg:min-h-0 rounded-lg border border-[var(--color-border-control)] bg-slate-50 px-2 py-1 font-mono text-base lg:text-[11px] text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+            className="w-full min-h-11 lg:min-h-0 rounded-lg border border-[var(--color-border-control)] bg-[var(--color-surface-tertiary)] px-2 py-1 font-mono text-base lg:text-[11px] text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           />
           <p className="m-0 text-[10.5px] text-[var(--color-text-secondary)]">
             Press ⌘C / Ctrl+C to copy
@@ -437,7 +439,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
     isComplete ?? (totalSteps > 0 && cursor >= totalSteps && !isPlaying);
 
   return (
-    <div className="sdp-timeline-bar shrink-0 flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 border-t border-[var(--color-border-light)] bg-white/70 flex-wrap sm:flex-nowrap">
+    <div className="sdp-timeline-bar shrink-0 flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 border-t border-[var(--color-border-light)] bg-[var(--color-surface-bar)] flex-wrap sm:flex-nowrap">
       <div className="flex items-center gap-1 lg:gap-1">
         {showPlayAgain ? (
           <button
@@ -445,7 +447,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
             onClick={onReplay}
             aria-label="Play again — replay simulation from step 0"
             title="Play again from step 0 (Space or R)"
-            className="min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-white shadow-xs shadow-blue-500/20 hover:bg-blue-700 transition motion-safe:active:scale-[0.97] shrink-0"
+            className="min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent-solid)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-white hover:bg-[var(--color-accent-solid-hover)] transition motion-safe:active:scale-[0.97] shrink-0"
           >
             <svg
               className="h-3.5 w-3.5 lg:h-3 lg:w-3 shrink-0"
@@ -467,8 +469,8 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
             title={isPlaying ? "Pause (Space)" : "Play (Space)"}
             className={`min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold transition motion-safe:active:scale-[0.97] shrink-0 ${
               isPlaying
-                ? "border border-blue-200/90 bg-blue-50 text-[var(--color-accent)] hover:bg-blue-100/80"
-                : "bg-[var(--color-accent)] text-white shadow-xs shadow-blue-500/20 hover:bg-blue-700"
+                ? "border border-blue-200/90 dark:border-blue-400/35 bg-blue-50 dark:bg-blue-500/15 text-[var(--color-accent)] hover:bg-blue-100/80 dark:hover:bg-blue-500/25"
+                : "bg-[var(--color-accent-solid)] text-white hover:bg-[var(--color-accent-solid-hover)]"
             }`}
           >
             {isPlaying ? (
@@ -493,7 +495,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
           disabled={cursor <= 0}
           aria-label="Step back"
           title="Step back (←)"
-          className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-black/[0.05] disabled:opacity-30 transition motion-safe:active:scale-[0.94]"
+          className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition motion-safe:active:scale-[0.94]"
         >
           <svg
             className="h-4 w-4 lg:h-3.5 lg:w-3.5"
@@ -513,7 +515,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
           disabled={cursor >= totalSteps}
           aria-label="Step forward"
           title="Step forward (→)"
-          className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-black/[0.05] disabled:opacity-30 transition motion-safe:active:scale-[0.94]"
+          className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition motion-safe:active:scale-[0.94]"
         >
           <svg
             className="h-4 w-4 lg:h-3.5 lg:w-3.5"
@@ -533,7 +535,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
             onClick={onReplay}
             aria-label="Replay simulation"
             title="Replay timeline from step 0 (R)"
-            className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-black/[0.05] transition motion-safe:active:scale-[0.94]"
+            className="min-h-11 min-w-11 lg:min-h-6 lg:min-w-6 inline-flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] transition motion-safe:active:scale-[0.94]"
           >
             <svg
               className="h-4 w-4 lg:h-3.5 lg:w-3.5"

@@ -506,7 +506,7 @@ describe("MetricsPanel & MetricsCharts helpers", () => {
     expect(zeroErrMarkup).toContain("text-[var(--color-text-tertiary)]");
     expect(zeroErrMarkup).not.toContain("text-[var(--color-text-tertiary)]/75");
     expect(zeroErrMarkup).not.toContain("text-red-700");
-    expect(zeroErrMarkup).toContain("border-color:#047857");
+    expect(zeroErrMarkup).toContain("border-color:var(--chart-emerald)");
 
     const nonZeroErrMarkup = renderToStaticMarkup(
       createElement(MetricsCharts, {
@@ -521,7 +521,7 @@ describe("MetricsPanel & MetricsCharts helpers", () => {
     expect(nonZeroErrMarkup).toContain("text-red-700");
     expect(nonZeroErrMarkup).not.toContain("text-red-700/80");
     expect(nonZeroErrMarkup).toContain("14.3%");
-    expect(nonZeroErrMarkup).toContain("border-color:#b91c1c");
+    expect(nonZeroErrMarkup).toContain("border-color:var(--chart-red)");
 
     const singleChartMarkup = renderToStaticMarkup(
       createElement(MetricsCharts, {
