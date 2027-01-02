@@ -1187,13 +1187,17 @@
   .sdp-dock-pill:focus-visible,
   .sdp-dock-pill-active:focus-visible,
   .sdp-primary-btn:focus-visible,
-  .sdp-experiment-card > button:focus-visible,
   button[role="tab"][aria-selected="true"]:focus-visible,
   button[role="radio"]:focus-visible,
   button[role="radio"][aria-checked="true"]:focus-visible,
   button[aria-current="page"]:focus-visible {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
+  }
+
+  .sdp-experiment-card.overflow-hidden > button:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -3px;
   }
 
   button[role="tab"][aria-selected="true"] .sdp-tab-badge {

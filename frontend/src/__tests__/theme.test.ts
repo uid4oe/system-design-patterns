@@ -625,6 +625,9 @@ describe("pre-paint theme-init.js script & CSP contracts", () => {
       /\.sdp-dock-pill\s*\{[^}]*scale 0\.14s cubic-bezier\(0\.22, 1, 0\.36, 1\)/s,
     );
     expect(INDEX_CSS).toMatch(
+      /\.sdp-experiment-card-active:hover\s*\{[^}]*box-shadow:\s*var\(--surface-rim-card-active\);/s,
+    );
+    expect(INDEX_CSS).toMatch(
       /\.sdp-chart-card\s*\{[^}]*border:\s*1px solid var\(--color-border-light\)/s,
     );
     expect(INDEX_CSS).toMatch(
@@ -650,6 +653,9 @@ describe("pre-paint theme-init.js script & CSP contracts", () => {
     );
     expect(indexForcedColors).toMatch(
       /\.sdp-dock-pill-active:focus-visible[\s\S]*?\.sdp-primary-btn:focus-visible[\s\S]*?button\[role="radio"\]\[aria-checked="true"\]:focus-visible[\s\S]*?\{[^}]*outline:\s*2px solid CanvasText;[^}]*outline-offset:\s*2px;/s,
+    );
+    expect(indexForcedColors).toMatch(
+      /\.sdp-experiment-card\.overflow-hidden\s*>\s*button:focus-visible\s*\{[^}]*outline:\s*2px solid CanvasText;[^}]*outline-offset:\s*-3px;/s,
     );
     expect(indexForcedColors).toMatch(
       /button\[role="tab"\]\[aria-selected="true"\]\s+\.sdp-tab-badge\s*\{[^}]*forced-color-adjust:\s*auto;/s,
