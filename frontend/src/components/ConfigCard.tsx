@@ -1245,7 +1245,7 @@ export const ConfigCard = memo(function ConfigCard({
                       className="group inline-flex min-h-11 min-w-11 lg:min-h-6 lg:min-w-0 items-center justify-end shrink-0 rounded-full focus-visible:outline-none disabled:opacity-40"
                     >
                       <span
-                        className={`relative inline-flex h-[18px] w-8 items-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] group-focus-visible:ring-offset-1 ${
+                        className={`relative inline-flex h-[18px] w-8 items-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] group-focus-visible:ring-offset-1 group-focus-visible:ring-offset-[var(--color-canvas)] ${
                           checked ? "bg-[var(--color-accent-solid)]" : "bg-zinc-500 dark:bg-zinc-600"
                         }`}
                       >

@@ -19,13 +19,20 @@ export interface UseThemeResult {
 
 export function useTheme(): UseThemeResult {
   const [theme, setThemeState] = useState<Theme>(() => resolveInitialTheme());
-  const manualOverrideRef = useRef<boolean>(readStoredTheme() !== null);
+  const themeRef = useRef<Theme>(theme);
+  themeRef.current = theme;
+
+  const manualOverrideRef = useRef<boolean | null>(null);
+  if (manualOverrideRef.current === null) {
+    manualOverrideRef.current = readStoredTheme() !== null;
+  }
 
   useEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => {
+    themeRef.current = next;
     manualOverrideRef.current = true;
     writeStoredTheme(next);
     applyThemeToDocument(next);
@@ -33,27 +40,33 @@ export function useTheme(): UseThemeResult {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: Theme = prev === "dark" ? "light" : "dark";
-      manualOverrideRef.current = true;
-      writeStoredTheme(next);
-      applyThemeToDocument(next);
-      return next;
-    });
-  }, []);
+    const next: Theme = themeRef.current === "dark" ? "light" : "dark";
+    setTheme(next);
+  }, [setTheme]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const handleStorage = (event: StorageEvent) => {
+      let local: Storage | null = null;
+      try {
+        local = window.localStorage;
+      } catch {
+        local = null;
+      }
+      if (event.storageArea != null && event.storageArea !== local) {
+        return;
+      }
       if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
       if (event.key === THEME_STORAGE_KEY && isTheme(event.newValue)) {
+        themeRef.current = event.newValue;
         manualOverrideRef.current = true;
         applyThemeToDocument(event.newValue);
         setThemeState(event.newValue);
       } else {
         manualOverrideRef.current = false;
         const fallback = getSystemTheme();
+        themeRef.current = fallback;
         applyThemeToDocument(fallback);
         setThemeState(fallback);
       }
@@ -78,6 +91,7 @@ export function useTheme(): UseThemeResult {
     const handleMediaChange = (event: MediaQueryListEvent) => {
       if (manualOverrideRef.current || readStoredTheme() !== null) return;
       const next: Theme = event.matches ? "dark" : "light";
+      themeRef.current = next;
       applyThemeToDocument(next);
       setThemeState(next);
     };
@@ -86,8 +100,15 @@ export function useTheme(): UseThemeResult {
       mediaQuery.addEventListener("change", handleMediaChange);
       return () => mediaQuery.removeEventListener("change", handleMediaChange);
     }
-    mediaQuery.addListener(handleMediaChange);
-    return () => mediaQuery.removeListener(handleMediaChange);
+    if (typeof mediaQuery.addListener === "function") {
+      mediaQuery.addListener(handleMediaChange);
+      return () => {
+        if (typeof mediaQuery.removeListener === "function") {
+          mediaQuery.removeListener(handleMediaChange);
+        }
+      };
+    }
+    return undefined;
   }, []);
 
   return { theme, setTheme, toggleTheme };

@@ -110,7 +110,7 @@ function renderDelta(
   const magnitude = formatDeltaMagnitude(Math.abs(diff));
   if (diff === 0 || magnitude === "0") {
     return (
-      <span className="rounded-full bg-[var(--color-surface-pill)] px-1.5 py-0.5 text-[10px] font-mono tabular-nums dark:text-zinc-300 text-slate-600">
+      <span className="rounded-full bg-[var(--color-surface-pill)] px-1.5 py-0.5 text-[10px] font-mono tabular-nums text-[var(--color-text-secondary)]">
         0{unit}
       </span>
     );
@@ -143,7 +143,7 @@ function renderBooleanDelta(
   const boolB = b >= 1 ? 1 : 0;
   if (boolA === boolB) {
     return (
-      <span className="rounded-full bg-[var(--color-surface-pill)] px-1.5 py-0.5 text-[10px] font-sans font-medium dark:text-zinc-300 text-slate-600">
+      <span className="rounded-full bg-[var(--color-surface-pill)] px-1.5 py-0.5 text-[10px] font-sans font-medium text-[var(--color-text-secondary)]">
         Same
       </span>
     );

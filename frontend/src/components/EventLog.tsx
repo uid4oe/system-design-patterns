@@ -583,7 +583,7 @@ export const EventLog = memo(function EventLog({
                   onKeyDown={(event) => handleFilterKeyDown(event, index)}
                   className={`min-h-11 lg:min-h-6 inline-flex items-center shrink-0 rounded-md px-3 lg:px-2 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium tabular-nums transition-colors motion-safe:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                     active
-                      ? "bg-[var(--color-accent-solid)] text-white focus-visible:ring-offset-1"
+                      ? "bg-[var(--color-accent-solid)] text-white focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--color-canvas)]"
                       : emphasizeErrors
                         ? "bg-red-50/85 dark:bg-red-950/65 text-red-700 dark:text-red-300 border border-red-200/80 dark:border-red-500/35 font-semibold hover:bg-red-100/80 dark:hover:bg-red-950/90"
                         : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"

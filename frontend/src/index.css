@@ -498,6 +498,11 @@
   }
 }
 
+@utility sdp-popover-surface {
+  background: var(--color-surface-elevated);
+  box-shadow: var(--popover-shadow);
+}
+
 /* ── Glass & Surface Components ─────────────────────────────── */
 
 @layer components {
@@ -520,11 +525,6 @@
     backdrop-filter: blur(14px) saturate(150%);
     border: 1px solid var(--color-border);
     box-shadow: var(--surface-rim-card);
-  }
-
-  .sdp-popover-surface {
-    background: var(--color-surface-elevated);
-    box-shadow: var(--popover-shadow);
   }
 
   .sdp-node-card {

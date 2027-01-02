@@ -168,7 +168,7 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
             className="group inline-flex min-h-11 min-w-11 lg:min-h-7 lg:min-w-0 items-center justify-end shrink-0 rounded-full focus-visible:outline-none"
           >
             <span
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] group-focus-visible:ring-offset-1 ${
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] group-focus-visible:ring-offset-1 group-focus-visible:ring-offset-[var(--color-canvas)] ${
                 shortcutsEnabled ? "bg-[var(--color-accent-solid)]" : "bg-zinc-500 dark:bg-zinc-600"
               }`}
             >

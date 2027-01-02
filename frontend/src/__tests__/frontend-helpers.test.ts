@@ -1054,7 +1054,7 @@ describe("ComparisonPanel polarity & delta helpers", () => {
     expect(markup).toContain("+0.03");
     expect(markup).toContain("-0.03 rps");
     expect(markup).toContain("Consec Fail");
-    expect(markup).toContain('text-slate-600">0</span>');
+    expect(markup).toContain('text-[var(--color-text-secondary)]">0</span>');
 
     // Boolean recovery_detected renders readable "No → Yes (improved)" instead of +1
     expect(markup).toContain("No → Yes");

@@ -226,10 +226,16 @@ interface MockDomEnv {
   style: { colorScheme: string };
   metaContent: string;
   storageMap: Map<string, string>;
+  getItemCalls: number;
+  sessionStorage: Storage;
   storageListeners: Set<(event: StorageEvent) => void>;
   mediaListeners: Set<(event: MediaQueryListEvent) => void>;
   setPrefersDark: (next: boolean) => void;
-  dispatchStorage: (key: string | null, newValue: string | null) => void;
+  dispatchStorage: (
+    key: string | null,
+    newValue: string | null,
+    storageArea?: Storage | null,
+  ) => void;
   document: Document;
   window: Window;
 }
@@ -240,12 +246,14 @@ function createMockThemeEnv(options?: {
   blockStorage?: boolean;
   throwOnStorageGetter?: boolean;
   throwOnMatchMedia?: boolean;
+  omitMediaListeners?: boolean;
 }): MockDomEnv {
   const attributes: Record<string, string> = {};
   const classes = new Set<string>();
   const style = { colorScheme: "" };
   let metaContent = THEME_META_COLORS.light;
   let prefersDark = options?.prefersDark ?? false;
+  let getItemCalls = 0;
 
   const storageMap = new Map<string, string>(
     Object.entries(options?.initialStorage ?? {}),
@@ -261,6 +269,7 @@ function createMockThemeEnv(options?: {
 
   const storageImpl = {
     getItem(key: string) {
+      getItemCalls += 1;
       if (options?.blockStorage) throw securityError();
       return storageMap.get(key) ?? null;
     },
@@ -273,6 +282,12 @@ function createMockThemeEnv(options?: {
       storageMap.delete(key);
     },
   };
+
+  const sessionStorageImpl = {
+    getItem: () => null,
+    setItem: () => {},
+    removeItem: () => {},
+  } as unknown as Storage;
 
   const metaEl = {
     setAttribute(name: string, value: string) {
@@ -317,6 +332,13 @@ function createMockThemeEnv(options?: {
       if (options?.throwOnMatchMedia) {
         throw new Error("matchMedia unavailable");
       }
+      if (options?.omitMediaListeners) {
+        return {
+          get matches() {
+            return prefersDark;
+          },
+        };
+      }
       return {
         get matches() {
           return prefersDark;
@@ -356,6 +378,10 @@ function createMockThemeEnv(options?: {
       return metaContent;
     },
     storageMap,
+    get getItemCalls() {
+      return getItemCalls;
+    },
+    sessionStorage: sessionStorageImpl,
     storageListeners,
     mediaListeners,
     setPrefersDark(next: boolean) {
@@ -365,8 +391,14 @@ function createMockThemeEnv(options?: {
         listener(event);
       }
     },
-    dispatchStorage(key: string | null, newValue: string | null) {
-      const event = { key, newValue } as StorageEvent;
+    dispatchStorage(
+      key: string | null,
+      newValue: string | null,
+      storageArea: Storage | null = options?.throwOnStorageGetter
+        ? null
+        : (storageImpl as unknown as Storage),
+    ) {
+      const event = { key, newValue, storageArea } as StorageEvent;
       for (const listener of storageListeners) {
         listener(event);
       }
@@ -530,7 +562,19 @@ describe("useTheme hook", () => {
     hook.act(() => env.dispatchStorage("unrelated-key", "light"));
     expect(hook.current.theme).toBe("dark");
 
-    // Clearing storage falls back to system preference and re-enables live OS updates
+    // sessionStorage events (matching key or clear key=null) must be ignored
+    hook.act(() => env.dispatchStorage(THEME_STORAGE_KEY, "light", env.sessionStorage));
+    expect(hook.current.theme).toBe("dark");
+    hook.act(() => env.dispatchStorage(null, null, env.sessionStorage));
+    expect(hook.current.theme).toBe("dark");
+
+    // Re-renders from toggles do not re-read localStorage.getItem
+    const readsBeforeToggles = env.getItemCalls;
+    hook.act(() => hook.current.toggleTheme());
+    hook.act(() => hook.current.toggleTheme());
+    expect(env.getItemCalls).toBe(readsBeforeToggles);
+
+    // Clearing localStorage falls back to system preference and re-enables live OS updates
     env.storageMap.delete(THEME_STORAGE_KEY);
     hook.act(() => env.dispatchStorage(THEME_STORAGE_KEY, null));
     expect(hook.current.theme).toBe("dark");
@@ -544,7 +588,7 @@ describe("useTheme hook", () => {
     expect(env.mediaListeners.size).toBe(0);
   });
 
-  it("toggles cleanly in-memory without throwing when localStorage raises SecurityError", () => {
+  it("toggles cleanly in-memory without throwing when localStorage raises SecurityError and ignores sessionStorage events", () => {
     const env = createMockThemeEnv({
       throwOnStorageGetter: true,
       prefersDark: false,
@@ -563,11 +607,30 @@ describe("useTheme hook", () => {
     expect(env.classes.has("dark")).toBe(true);
     expect(env.metaContent).toBe("#070709");
 
+    // sessionStorage events must be ignored even when window.localStorage getter throws
+    hook.act(() => env.dispatchStorage(THEME_STORAGE_KEY, "light", env.sessionStorage));
+    expect(hook.current.theme).toBe("dark");
+    hook.act(() => env.dispatchStorage(null, null, env.sessionStorage));
+    expect(hook.current.theme).toBe("dark");
+
     // Explicit in-session toggle is not overwritten by subsequent OS media changes
     hook.act(() => env.setPrefersDark(false));
     expect(hook.current.theme).toBe("dark");
 
     hook.unmount();
+  });
+
+  it("handles MediaQueryList implementations missing both addEventListener and addListener", () => {
+    const env = createMockThemeEnv({
+      prefersDark: true,
+      omitMediaListeners: true,
+    });
+    vi.stubGlobal("window", env.window);
+    vi.stubGlobal("document", env.document);
+
+    const hook = mountHook(() => useTheme());
+    expect(hook.current.theme).toBe("dark");
+    expect(() => hook.unmount()).not.toThrow();
   });
 });
 

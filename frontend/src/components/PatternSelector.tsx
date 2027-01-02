@@ -116,7 +116,7 @@ export const PatternSelector = memo(function PatternSelector({
               disabled={isComputing && !isActive}
               className={`min-h-11 lg:min-h-0 shrink-0 rounded-xl px-3 lg:px-2.5 py-2 lg:py-1.5 text-[12.5px] lg:text-[12px] font-medium transition duration-150 motion-safe:active:scale-[0.98] flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                 isActive
-                  ? "bg-[var(--color-accent-solid)] text-white focus-visible:ring-offset-1"
+                  ? "bg-[var(--color-accent-solid)] text-white focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--color-canvas)]"
                   : isComputing
                     ? "text-[var(--color-text-tertiary)] opacity-40 cursor-not-allowed"
                     : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
