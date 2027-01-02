@@ -219,6 +219,10 @@ const INDEX_CSS = readFileSync(
   resolve(FRONTEND_ROOT, "src/index.css"),
   "utf-8",
 );
+const TOPOLOGY_CSS = readFileSync(
+  resolve(FRONTEND_ROOT, "src/components/TopologyView.css"),
+  "utf-8",
+);
 
 interface MockDomEnv {
   attributes: Record<string, string>;
@@ -477,11 +481,13 @@ describe("pre-paint theme-init.js script & CSP contracts", () => {
     expect(blockedLightEnv.metaContent).toBe("#faf9f7");
   });
 
-  it("preserves strict CSP in index.html (external /theme-init.js, zero inline scripts/styles, zero data: images)", () => {
+  it("preserves strict CSP in index.html and CSS (external /theme-init.js, zero inline scripts/styles, zero data: URLs)", () => {
     expect(INDEX_HTML).toContain('<script src="/theme-init.js"></script>');
     expect(INDEX_HTML).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
     expect(INDEX_HTML).not.toMatch(/<style[\s>]/i);
     expect(INDEX_HTML).not.toContain("data:image/");
+    expect(INDEX_CSS).not.toMatch(/url\(\s*['"]?data:/i);
+    expect(TOPOLOGY_CSS).not.toMatch(/url\(\s*['"]?data:/i);
 
     expect(INDEX_CSS).toContain("@custom-variant dark");
     expect(INDEX_CSS).toContain("#faf9f7");
@@ -491,6 +497,20 @@ describe("pre-paint theme-init.js script & CSP contracts", () => {
     expect(INDEX_CSS).toContain("--node-degraded-badge-text");
     expect(INDEX_CSS).toContain("--arch-edge-compensation-stroke");
     expect(INDEX_CSS).toContain("--chart-emerald");
+  });
+
+  it("defines pure-CSS topology flow, breathing fault ring, reduced-motion, and forced-colors rules", () => {
+    expect(INDEX_CSS).toContain("@keyframes sdp-fault-breathe");
+    expect(INDEX_CSS).toContain("@keyframes sdp-edge-flow-8");
+    expect(INDEX_CSS).toContain("@keyframes sdp-edge-flow-10");
+    expect(INDEX_CSS).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(INDEX_CSS).toContain("@media (forced-colors: active)");
+    expect(INDEX_CSS).toContain(".sdp-dock");
+    expect(INDEX_CSS).toContain(".sdp-topology-canvas");
+    expect(TOPOLOGY_CSS).toContain(".sdp-edge-flow-comp");
+    expect(TOPOLOGY_CSS).toContain(".sdp-edge-flow-error");
+    expect(TOPOLOGY_CSS).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(TOPOLOGY_CSS).toContain("@media (forced-colors: active)");
   });
 });
 

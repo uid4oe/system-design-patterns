@@ -255,7 +255,7 @@ export const WorkbenchToolbar = memo(function WorkbenchToolbar({
               onKeyDown={(event) => handleWorkbenchTabKeyDown(event, index)}
               className={`min-h-11 lg:min-h-0 rounded-lg px-3 lg:px-2.5 py-2 lg:py-1 text-[12.5px] lg:text-[11.5px] font-semibold transition motion-safe:active:scale-[0.98] flex items-center gap-1.5 ${
                 active
-                  ? "bg-[var(--color-accent-solid)] text-white"
+                  ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
               }`}
             >
@@ -447,7 +447,7 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
             onClick={onReplay}
             aria-label="Play again — replay simulation from step 0"
             title="Play again from step 0 (Space or R)"
-            className="min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent-solid)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-white hover:bg-[var(--color-accent-solid-hover)] transition motion-safe:active:scale-[0.97] shrink-0"
+            className="sdp-primary-btn min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent-solid)] px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold text-white hover:bg-[var(--color-accent-solid-hover)] transition motion-safe:active:scale-[0.98] shrink-0"
           >
             <svg
               className="h-3.5 w-3.5 lg:h-3 lg:w-3 shrink-0"
@@ -467,10 +467,10 @@ export const TimelinePlaybackBar = memo(function TimelinePlaybackBar({
             onClick={isPlaying ? onPause : onPlay}
             aria-label={isPlaying ? "Pause playback" : "Play timeline"}
             title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-            className={`min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold transition motion-safe:active:scale-[0.97] shrink-0 ${
+            className={`min-h-11 lg:min-h-6 inline-flex items-center gap-1.5 rounded-lg px-3 lg:px-2.5 py-2 lg:py-0.5 text-[12px] lg:text-[11px] font-semibold transition motion-safe:active:scale-[0.98] shrink-0 ${
               isPlaying
                 ? "border border-blue-200/90 dark:border-blue-400/35 bg-blue-50 dark:bg-blue-500/15 text-[var(--color-accent)] hover:bg-blue-100/80 dark:hover:bg-blue-500/25"
-                : "bg-[var(--color-accent-solid)] text-white hover:bg-[var(--color-accent-solid-hover)]"
+                : "sdp-primary-btn bg-[var(--color-accent-solid)] text-white hover:bg-[var(--color-accent-solid-hover)]"
             }`}
           >
             {isPlaying ? (

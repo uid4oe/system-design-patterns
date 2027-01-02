@@ -11,36 +11,74 @@
     /* Canvas & Surfaces (Light: Warm Daylight Paper) */
     --color-canvas: #faf9f7;
     --color-canvas-bg:
-      radial-gradient(ellipse 80% 50% at 15% 0%, rgba(226, 234, 248, 0.5) 0%, transparent 62%),
-      radial-gradient(ellipse 70% 45% at 88% 100%, rgba(238, 233, 224, 0.55) 0%, transparent 62%),
-      #faf9f7;
-    --color-surface-glass: rgb(255 255 255 / 0.86);
+      radial-gradient(ellipse 72% 48% at 12% -6%, rgba(56, 130, 246, 0.11) 0%, rgba(147, 197, 253, 0.04) 44%, transparent 70%),
+      radial-gradient(ellipse 56% 42% at 92% 4%, rgba(14, 165, 233, 0.075) 0%, transparent 62%),
+      radial-gradient(ellipse 68% 48% at 86% 104%, rgba(235, 224, 206, 0.68) 0%, rgba(244, 236, 224, 0.25) 48%, transparent 72%),
+      radial-gradient(ellipse 58% 42% at 16% 96%, rgba(219, 228, 244, 0.44) 0%, transparent 65%),
+      linear-gradient(180deg, #fbfaf8 0%, #faf9f7 52%, #f7f5f1 100%);
+    --color-surface-glass: rgb(255 255 255 / 0.84);
     --color-surface-glass-strong: rgb(255 255 255 / 0.88);
     --color-surface-card: rgb(255 255 255 / 0.78);
-    --color-surface-bar: rgb(255 255 255 / 0.68);
+    --color-surface-bar: rgb(255 255 255 / 0.70);
     --color-surface-elevated: rgb(255 255 255 / 0.96);
     --color-surface-input: rgb(255 255 255 / 0.94);
     --color-surface-tertiary: #f3f1ed;
     --color-surface-pill: rgba(243, 241, 237, 0.95);
-    --color-surface-chart: rgba(255, 255, 255, 0.84);
-    --color-surface-chart-plot: rgba(243, 241, 237, 0.55);
-    --color-surface-hover: rgba(20, 20, 19, 0.045);
+    --color-surface-chart: rgba(255, 255, 255, 0.86);
+    --color-surface-chart-plot: rgba(243, 241, 237, 0.56);
+    --color-surface-hover: rgba(20, 20, 19, 0.048);
     --color-surface-table-head: rgba(243, 241, 237, 0.82);
     --color-surface-table-stripe: rgba(243, 241, 237, 0.42);
     --color-fade-surface: rgba(255, 255, 255, 0.94);
 
     /* Specular Rims & Subtle Framing */
-    --surface-rim: inset 0 1px 0 rgb(255 255 255 / 0.92), 0 1px 2px rgba(20, 20, 19, 0.04);
-    --surface-rim-strong: inset 0 1px 0 rgb(255 255 255 / 0.96), 0 1px 3px rgba(20, 20, 19, 0.05);
-    --surface-rim-card: inset 0 1px 0 rgb(255 255 255 / 0.88), 0 1px 2px rgba(20, 20, 19, 0.03);
-    --node-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 3px rgba(20, 20, 19, 0.05);
-    --node-card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 5px 14px rgba(20, 20, 19, 0.08);
-    --popover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 28px rgba(20, 20, 19, 0.10);
+    --surface-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.96),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.55),
+      0 1px 2px rgba(20, 20, 19, 0.04),
+      0 4px 16px -6px rgba(20, 20, 19, 0.05);
+    --surface-rim-strong:
+      inset 0 1px 0 rgb(255 255 255 / 0.98),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.62),
+      0 1px 3px rgba(20, 20, 19, 0.05),
+      0 8px 24px -10px rgba(20, 20, 19, 0.07);
+    --surface-rim-card:
+      inset 0 1px 0 rgb(255 255 255 / 0.92),
+      0 1px 2px rgba(20, 20, 19, 0.035);
+    --surface-rim-card-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.98),
+      0 4px 12px -4px rgba(29, 78, 216, 0.12),
+      0 1px 2px rgba(20, 20, 19, 0.04);
+    --surface-rim-card-active:
+      inset 0 1px 0 rgb(255 255 255 / 0.96),
+      0 0 0 1px rgba(37, 99, 235, 0.22),
+      0 6px 18px -8px rgba(37, 99, 235, 0.22);
+    --dock-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.98),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.68),
+      0 2px 6px rgba(20, 20, 19, 0.05),
+      0 10px 26px -10px rgba(20, 20, 19, 0.10);
+    --primary-btn-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 1px 2px rgba(29, 78, 216, 0.22);
+    --dock-pill-active-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.30),
+      0 2px 10px -2px rgba(37, 99, 235, 0.34);
+    --node-card-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.92),
+      0 1px 3px rgba(20, 20, 19, 0.055),
+      0 3px 10px -4px rgba(20, 20, 19, 0.05);
+    --node-card-shadow-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.98),
+      0 6px 16px -4px rgba(20, 20, 19, 0.10);
+    --popover-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.94),
+      0 12px 30px -6px rgba(20, 20, 19, 0.12);
 
     /* Hairline Borders */
-    --color-border: rgba(20, 20, 19, 0.09);
-    --color-border-strong: rgba(20, 20, 19, 0.16);
-    --color-border-light: rgba(20, 20, 19, 0.07);
+    --color-border: rgba(20, 20, 19, 0.10);
+    --color-border-strong: rgba(20, 20, 19, 0.17);
+    --color-border-light: rgba(20, 20, 19, 0.075);
     --color-border-control: rgba(60, 58, 54, 0.36);
 
     /* Ink & Accent */
@@ -67,7 +105,16 @@
     --scrollbar-thumb-hover: rgba(82, 80, 76, 0.6);
 
     /* Topology Canvas & Nodes */
-    --topology-grid-dot: rgba(20, 20, 19, 0.12);
+    --topology-grid-dot: rgba(20, 20, 19, 0.14);
+    --topology-grid-major: rgba(29, 78, 216, 0.17);
+    --topology-canvas-wash:
+      radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 255, 255, 0.44) 0%, transparent 72%),
+      radial-gradient(ellipse 90% 80% at 50% 50%, transparent 56%, rgba(20, 20, 19, 0.025) 100%);
+    --node-fault-ring-border: rgba(220, 38, 38, 0.56);
+    --node-fault-ring-glow: 0 0 0 3px rgba(220, 38, 38, 0.18), 0 0 14px rgba(220, 38, 38, 0.16);
+    --node-fault-degraded-border: rgba(217, 119, 6, 0.58);
+    --node-fault-degraded-glow: 0 0 0 3px rgba(217, 119, 6, 0.18), 0 0 14px rgba(217, 119, 6, 0.15);
+    --edge-active-flow-highlight: rgba(191, 219, 254, 0.92);
     --node-client-bg: rgba(243, 241, 237, 0.96);
     --node-selected-border: #2563eb;
     --node-selected-shadow:
@@ -220,6 +267,10 @@
     --chart-grid: rgba(82, 80, 76, 0.22);
     --chart-crosshair: rgba(82, 80, 76, 0.55);
     --chart-dot-ring: #ffffff;
+    --chart-area-top-opacity: 0.24;
+    --chart-area-bottom-opacity: 0.02;
+    --chart-card-hover-border: rgba(29, 78, 216, 0.28);
+    --chart-dot-halo: rgba(20, 20, 19, 0.16);
 
     --chart-sky: #0369a1;
     --chart-sky-fill: rgba(3, 105, 161, 0.13);
@@ -241,40 +292,73 @@
   :root.dark {
     color-scheme: dark;
 
-    /* Canvas & Surfaces (Dark: Deep Obsidian) */
+    /* Canvas & Surfaces (Dark: Deep Obsidian Ceramic) */
     --color-canvas: #070709;
     --color-canvas-bg:
-      radial-gradient(ellipse 75% 45% at 18% 0%, rgba(59, 130, 246, 0.055) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 45% at 86% 100%, rgba(99, 102, 241, 0.045) 0%, transparent 60%),
-      #070709;
+      radial-gradient(ellipse 68% 46% at 14% -4%, rgba(37, 99, 235, 0.16) 0%, rgba(56, 189, 248, 0.055) 42%, transparent 68%),
+      radial-gradient(ellipse 52% 40% at 90% 4%, rgba(34, 211, 238, 0.10) 0%, rgba(59, 130, 246, 0.035) 45%, transparent 66%),
+      radial-gradient(ellipse 64% 46% at 84% 104%, rgba(79, 70, 229, 0.12) 0%, rgba(14, 165, 233, 0.04) 48%, transparent 70%),
+      radial-gradient(ellipse 56% 42% at 12% 98%, rgba(14, 116, 144, 0.085) 0%, transparent 64%),
+      linear-gradient(180deg, #050505 0%, #070709 52%, #050507 100%);
     --color-surface-glass: rgb(17 17 21 / 0.86);
-    --color-surface-glass-strong: rgb(17 17 21 / 0.88);
-    --color-surface-card: rgb(24 24 30 / 0.84);
-    --color-surface-bar: rgb(13 13 17 / 0.78);
-    --color-surface-elevated: rgb(22 22 28 / 0.96);
+    --color-surface-glass-strong: rgb(16 17 22 / 0.88);
+    --color-surface-card: rgb(23 24 31 / 0.84);
+    --color-surface-bar: rgb(12 13 18 / 0.80);
+    --color-surface-elevated: rgb(22 23 30 / 0.96);
     --color-surface-input: #131319;
     --color-surface-tertiary: #18181e;
     --color-surface-pill: #202028;
-    --color-surface-chart: rgba(24, 24, 30, 0.86);
-    --color-surface-chart-plot: rgba(11, 11, 15, 0.82);
-    --color-surface-hover: rgba(255, 255, 255, 0.07);
+    --color-surface-chart: rgba(23, 24, 31, 0.88);
+    --color-surface-chart-plot: rgba(9, 10, 14, 0.86);
+    --color-surface-hover: rgba(255, 255, 255, 0.075);
     --color-surface-table-head: rgba(24, 24, 30, 0.92);
     --color-surface-table-stripe: rgba(255, 255, 255, 0.025);
     --color-fade-surface: rgba(17, 17, 21, 0.96);
 
-    /* Top Specular Rim (Zero Heavy Shadows) */
-    --surface-rim: inset 0 1px 0 rgb(255 255 255 / 0.08);
-    --surface-rim-strong: inset 0 1px 0 rgb(255 255 255 / 0.08);
-    --surface-rim-card: inset 0 1px 0 rgb(255 255 255 / 0.06);
-    --node-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-    --node-card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.14);
-    --popover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 12px 32px rgba(0, 0, 0, 0.45);
+    /* Top Specular Catch-Light Rims */
+    --surface-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.11),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.03),
+      0 1px 2px rgb(0 0 0 / 0.36);
+    --surface-rim-strong:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.04),
+      0 4px 16px -6px rgb(0 0 0 / 0.52);
+    --surface-rim-card:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 1px 2px rgb(0 0 0 / 0.28);
+    --surface-rim-card-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 6px 18px -6px rgba(56, 189, 248, 0.16);
+    --surface-rim-card-active:
+      inset 0 1px 0 rgb(147 197 253 / 0.24),
+      0 0 0 1px rgba(96, 165, 250, 0.28),
+      0 8px 22px -8px rgba(37, 99, 235, 0.32);
+    --dock-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 0.5px rgb(56 189 248 / 0.08),
+      0 8px 28px -8px rgb(0 0 0 / 0.65);
+    --primary-btn-rim:
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      0 2px 10px -2px rgba(37, 99, 235, 0.42);
+    --dock-pill-active-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.26),
+      0 2px 14px -2px rgba(59, 130, 246, 0.48);
+    --node-card-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.10),
+      0 2px 8px -2px rgb(0 0 0 / 0.45);
+    --node-card-shadow-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 8px 20px -6px rgb(0 0 0 / 0.62);
+    --popover-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.13),
+      0 14px 36px -6px rgba(0, 0, 0, 0.62);
 
     /* Hairline Borders */
-    --color-border: rgba(255, 255, 255, 0.09);
-    --color-border-strong: rgba(255, 255, 255, 0.15);
+    --color-border: rgba(255, 255, 255, 0.10);
+    --color-border-strong: rgba(255, 255, 255, 0.17);
     --color-border-light: rgba(255, 255, 255, 0.08);
-    --color-border-control: rgba(255, 255, 255, 0.22);
+    --color-border-control: rgba(255, 255, 255, 0.24);
 
     /* Crisp Ink & Accessible Accent */
     --color-text-primary: #f4f4f5;
@@ -300,7 +384,16 @@
     --scrollbar-thumb-hover: rgba(161, 161, 170, 0.56);
 
     /* Topology Canvas & Nodes (Obsidian Tinted Surfaces + AA Badges) */
-    --topology-grid-dot: rgba(255, 255, 255, 0.11);
+    --topology-grid-dot: rgba(148, 163, 184, 0.16);
+    --topology-grid-major: rgba(56, 189, 248, 0.24);
+    --topology-canvas-wash:
+      radial-gradient(ellipse 66% 56% at 50% 42%, rgba(37, 99, 235, 0.085) 0%, rgba(34, 211, 238, 0.03) 42%, transparent 74%),
+      radial-gradient(ellipse 92% 84% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.24) 100%);
+    --node-fault-ring-border: rgba(248, 113, 113, 0.72);
+    --node-fault-ring-glow: 0 0 0 3px rgba(239, 68, 68, 0.26), 0 0 18px rgba(239, 68, 68, 0.24);
+    --node-fault-degraded-border: rgba(251, 191, 36, 0.68);
+    --node-fault-degraded-glow: 0 0 0 3px rgba(245, 158, 11, 0.24), 0 0 16px rgba(245, 158, 11, 0.20);
+    --edge-active-flow-highlight: rgba(186, 230, 253, 0.92);
     --node-client-bg: #1c1c24;
     --node-selected-border: #60a5fa;
     --node-selected-shadow:
@@ -450,8 +543,12 @@
 
     /* Telemetry Sparkline Charts */
     --chart-grid: rgba(255, 255, 255, 0.14);
-    --chart-crosshair: rgba(255, 255, 255, 0.45);
+    --chart-crosshair: rgba(255, 255, 255, 0.48);
     --chart-dot-ring: #0e0e13;
+    --chart-area-top-opacity: 0.34;
+    --chart-area-bottom-opacity: 0.03;
+    --chart-card-hover-border: rgba(96, 165, 250, 0.36);
+    --chart-dot-halo: rgba(255, 255, 255, 0.22);
 
     --chart-sky: #38bdf8;
     --chart-sky-fill: rgba(56, 189, 248, 0.18);
@@ -475,6 +572,7 @@
     font-family: var(--font-sans);
     background: var(--color-canvas-bg);
     background-color: var(--color-canvas);
+    background-attachment: fixed;
     color: var(--color-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -527,13 +625,107 @@
     box-shadow: var(--surface-rim-card);
   }
 
+  .sdp-dock {
+    background: var(--color-surface-glass-strong);
+    backdrop-filter: blur(26px) saturate(175%);
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--dock-rim);
+  }
+
+  .sdp-primary-btn {
+    box-shadow: var(--primary-btn-rim);
+  }
+
+  .sdp-dock-pill {
+    transition:
+      background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sdp-dock-pill-active {
+    box-shadow: var(--dock-pill-active-shadow);
+  }
+
+  .sdp-experiment-card {
+    transition:
+      border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sdp-experiment-card:hover {
+    box-shadow: var(--surface-rim-card-hover);
+    transform: translateY(-1px);
+  }
+
+  .sdp-experiment-card-active {
+    box-shadow: var(--surface-rim-card-active);
+  }
+
+  .sdp-experiment-card-active:hover {
+    transform: none;
+  }
+
+  .sdp-topology-canvas {
+    background: var(--topology-canvas-wash);
+  }
+
+  .sdp-chart-card {
+    box-shadow: var(--surface-rim-card);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .sdp-chart-card:hover {
+    border-color: var(--chart-card-hover-border);
+  }
+
+  .sdp-chart-stop-top {
+    stop-opacity: var(--chart-area-top-opacity);
+  }
+
+  .sdp-chart-stop-bottom {
+    stop-opacity: var(--chart-area-bottom-opacity);
+  }
+
+  .sdp-chart-active-dot {
+    box-shadow: 0 0 0 3px var(--chart-dot-halo);
+  }
+
   .sdp-node-card {
+    position: relative;
     box-shadow: var(--node-card-shadow);
   }
 
   .sdp-node-card:hover {
     box-shadow: var(--node-card-shadow-hover);
     transform: translateY(-1px);
+  }
+
+  .sdp-node-card[data-fault-ring]::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(0.75rem + 3px);
+    pointer-events: none;
+    border: 1.5px solid var(--node-fault-ring-border);
+    box-shadow: var(--node-fault-ring-glow);
+    opacity: 0.55;
+    animation: sdp-fault-breathe 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .sdp-node-card[data-fault-ring="fault"]::after {
+    border-color: var(--node-fault-degraded-border);
+    box-shadow: var(--node-fault-degraded-glow);
+  }
+
+  .sdp-node-card[data-fault-ring][data-reduced-motion="true"]::after {
+    animation: none;
+    opacity: 0.72;
   }
 
   /* Pure-SVG Architecture Diagram Theme Bindings */
@@ -612,11 +804,11 @@
 @keyframes panel-enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px) scale(0.996);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -629,12 +821,60 @@
   }
 }
 
+@keyframes sdp-fault-breathe {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.026);
+  }
+}
+
+@keyframes sdp-edge-flow-8 {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sdp-edge-flow-7 {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sdp-edge-flow-10 {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sdp-edge-flow-12 {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .animate-fade-in {
   animation: fade-in 0.22s ease-out both;
 }
 
 .animate-panel-enter {
-  animation: panel-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: panel-enter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-spin-slow {
@@ -857,6 +1097,7 @@
     scroll-behavior: auto !important;
   }
 
+  .animate-fade-in,
   .animate-panel-enter {
     animation: none !important;
   }
@@ -867,8 +1108,15 @@
     opacity: 0.55;
   }
 
-  .sdp-node-card:hover {
-    transform: none;
+  .sdp-node-card[data-fault-ring]::after {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.75;
+  }
+
+  .sdp-node-card:hover,
+  .sdp-experiment-card:hover {
+    transform: none !important;
   }
 
   .sdp-range:not(:disabled)::-webkit-slider-thumb:hover,
@@ -876,5 +1124,94 @@
   .sdp-range:not(:disabled)::-moz-range-thumb:hover,
   .sdp-range:not(:disabled):active::-moz-range-thumb {
     transform: none;
+  }
+}
+
+/* ── Forced Colors (High-Contrast System Support) ───────────── */
+
+@media (forced-colors: active) {
+  html {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .glass,
+  .glass-strong,
+  .glass-card,
+  .sdp-dock,
+  .sdp-popover-surface,
+  .sdp-chart-card,
+  .sdp-experiment-card {
+    background: Canvas;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .sdp-topology-canvas {
+    background: Canvas;
+  }
+
+  .sdp-node-card {
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+  }
+
+  .sdp-node-card[data-fault-ring]::after {
+    border: 2px dashed Highlight;
+    box-shadow: none;
+    animation: none;
+    opacity: 1;
+  }
+
+  .sdp-experiment-card-active {
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+
+  .sdp-dock-pill-active,
+  .sdp-primary-btn,
+  button[role="tab"][aria-selected="true"],
+  button[role="radio"][aria-checked="true"],
+  button[aria-current="page"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border: 1px solid Highlight;
+    box-shadow: none;
+  }
+
+  .arch-edge-normal,
+  .arch-edge-compensation,
+  .arch-edge-probe,
+  .arch-edge-async,
+  .arch-edge-error {
+    stroke: CanvasText;
+  }
+
+  .arch-marker-normal,
+  .arch-marker-compensation,
+  .arch-marker-probe,
+  .arch-marker-async,
+  .arch-marker-error {
+    fill: CanvasText;
+  }
+
+  .sdp-chart-stop-top,
+  .sdp-chart-stop-bottom {
+    stop-opacity: 0;
+  }
+
+  .sdp-range::-webkit-slider-runnable-track,
+  .sdp-range::-moz-range-track {
+    background: CanvasText;
+  }
+
+  .sdp-range::-webkit-slider-thumb,
+  .sdp-range::-moz-range-thumb {
+    background: Highlight;
+    border-color: Canvas;
+    box-shadow: none;
   }
 }

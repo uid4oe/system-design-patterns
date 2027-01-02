@@ -272,7 +272,8 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
   formatTooltip,
   className,
 }: InteractiveChartCardProps) {
-  const summaryId = `${useId()}-summary`;
+  const chartUid = useId().replace(/[^a-zA-Z0-9_-]/g, "-");
+  const summaryId = `${chartUid}-summary`;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [keyboardActiveIndex, setKeyboardActiveIndex] = useState<number | null>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -516,6 +517,31 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
             className="w-full h-full block overflow-visible"
             aria-hidden="true"
           >
+            <defs>
+              {renderedSeries.map(({ series: s }, idx) =>
+                s.fill ? (
+                  <linearGradient
+                    key={`${s.label}-grad`}
+                    id={`${chartUid}-area-${idx}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor={s.color}
+                      className="sdp-chart-stop-top"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={s.color}
+                      className="sdp-chart-stop-bottom"
+                    />
+                  </linearGradient>
+                ) : null,
+              )}
+            </defs>
             <line
               x1={CHART_PAD_X}
               y1={CHART_MID_Y}
@@ -525,14 +551,19 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
               strokeDasharray="2 2"
               vectorEffect="non-scaling-stroke"
             />
-            {renderedSeries.map(({ series: s, line, area }) => (
+            {renderedSeries.map(({ series: s, line, area }, idx) => (
               <g key={s.label}>
-                {s.fill && <polygon points={area} fill={s.fill} />}
+                {s.fill && (
+                  <polygon
+                    points={area}
+                    fill={`url(#${chartUid}-area-${idx})`}
+                  />
+                )}
                 <polyline
                   points={line}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth={s.dashed ? 1.5 : 1.75}
+                  strokeWidth={s.dashed ? 1.5 : 1.85}
                   strokeDasharray={s.dashed ? "3 2" : undefined}
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -541,6 +572,35 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
               </g>
             ))}
           </svg>
+
+          {clampedIndex === null && pointCount > 0 && (
+            <>
+              {renderedSeries.map(({ series: s, maxVal }) => {
+                if (s.dashed) return null;
+                const rawVal = s.values[pointCount - 1] ?? 0;
+                const val = Number.isFinite(rawVal) ? rawVal : 0;
+                const yPx =
+                  CHART_PAD_TOP +
+                  CHART_INNER_H -
+                  (Math.max(0, val) / maxVal) * CHART_INNER_H;
+                const yPct = (yPx / CHART_HEIGHT) * 100;
+                const endXPct =
+                  ((CHART_WIDTH - CHART_PAD_X) / CHART_WIDTH) * 100;
+                return (
+                  <span
+                    key={`${s.label}-end-dot`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[1.5px] ring-[var(--chart-dot-ring)]"
+                    style={{
+                      left: `${endXPct}%`,
+                      top: `${yPct}%`,
+                      backgroundColor: s.color,
+                    }}
+                  />
+                );
+              })}
+            </>
+          )}
 
           {clampedIndex !== null && xPct !== null && (
             <>
@@ -561,7 +621,7 @@ const InteractiveChartCard = memo(function InteractiveChartCard({
                   <span
                     key={`${s.label}-dot`}
                     aria-hidden="true"
-                    className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[var(--chart-dot-ring)]"
+                    className="sdp-chart-active-dot pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[var(--chart-dot-ring)]"
                     style={{
                       left: `${xPct}%`,
                       top: `${yPct}%`,

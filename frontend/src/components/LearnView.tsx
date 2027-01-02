@@ -127,10 +127,10 @@ function ScenarioCards({
           return (
             <div
               key={s.id}
-              className={`rounded-xl border transition overflow-hidden ${
+              className={`sdp-experiment-card rounded-xl border overflow-hidden ${
                 isActive
-                  ? "border-[var(--color-accent)] bg-blue-50/45 dark:bg-blue-500/10 ring-1 ring-blue-500/20 dark:ring-blue-400/25"
-                  : "border-[var(--color-border-light)] glass-card hover:border-[var(--color-accent)]/45"
+                  ? "sdp-experiment-card-active border-[var(--color-accent)] bg-blue-50/50 dark:bg-blue-500/12 ring-1 ring-blue-500/20 dark:ring-blue-400/25"
+                  : "border-[var(--color-border-light)] glass-card hover:border-[var(--color-accent)]/50"
               }`}
             >
               <button
@@ -143,15 +143,15 @@ function ScenarioCards({
                 }
                 onClick={() => onTryScenario(s)}
                 disabled={isComputing}
-                className={`group w-full min-h-11 flex items-start gap-2.5 px-3 py-2.5 text-left transition-transform motion-safe:active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`group w-full min-h-11 flex items-start gap-2.5 px-3 py-2.5 text-left transition-transform motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] disabled:opacity-40 disabled:cursor-not-allowed ${
                   showStudyNotes ? "rounded-t-xl" : "rounded-xl"
                 }`}
               >
                 <span
-                  className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 mt-0.5 transition-colors ${
+                  className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 mt-0.5 transition duration-150 ${
                     isActive
-                      ? "bg-[var(--color-accent-solid)] text-white"
-                      : "bg-[var(--color-accent-light)] text-[var(--color-accent)] group-hover:bg-[var(--color-accent-solid)] group-hover:text-white"
+                      ? "sdp-primary-btn bg-[var(--color-accent-solid)] text-white"
+                      : "bg-[var(--color-accent-light)] text-[var(--color-accent)] group-hover:bg-[var(--color-accent-solid)] group-hover:text-white group-hover:scale-105"
                   }`}
                 >
                   <PlayIcon className="h-3.5 w-3.5" />

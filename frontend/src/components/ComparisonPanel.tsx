@@ -336,7 +336,7 @@ export const ComparisonPanel = memo(function ComparisonPanel({
               type="button"
               onClick={() => void handleQuickCompare()}
               disabled={runningPresets || !patternName}
-              className="min-h-11 lg:min-h-7 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 lg:px-3 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-semibold text-white hover:brightness-110 disabled:opacity-40 transition motion-safe:active:scale-[0.98] shadow-xs"
+              className="sdp-primary-btn min-h-11 lg:min-h-7 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 lg:px-3 py-2.5 lg:py-1.5 text-[12.5px] lg:text-[11px] font-semibold text-white hover:brightness-110 disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
             >
               {runningPresets ? "Comparing..." : "Compare First Two Presets"}
             </button>

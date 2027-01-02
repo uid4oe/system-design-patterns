@@ -203,7 +203,7 @@ export const MetricsPanel = memo(function MetricsPanel({
                   ? `Recoverable simulation faults (latest: ${lastFaultMessage})`
                   : "Recoverable simulation faults (expected during fault injection or throttling)"
               }
-              className="rounded-full bg-amber-50 dark:bg-amber-950/65 border border-amber-300/80 dark:border-amber-500/35 px-1.5 py-0.5 text-[10px] font-sans font-semibold text-amber-800 dark:text-amber-200"
+              className="rounded-full bg-amber-50 dark:bg-amber-950/65 border border-amber-300/80 dark:border-amber-500/35 px-1.5 py-0.5 text-[10px] font-sans font-semibold tabular-nums text-amber-800 dark:text-amber-200"
             >
               {recoverableFaults} {recoverableFaults === 1 ? "fault" : "faults"}
             </span>
@@ -243,7 +243,7 @@ export const MetricsPanel = memo(function MetricsPanel({
                 onClick={() => setChartsOpen((prev) => !prev)}
                 aria-expanded={chartsOpen}
                 aria-controls={chartsOpen ? chartsRegionId : undefined}
-                className="inline-flex items-center gap-1 min-h-11 lg:min-h-6 rounded-md px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
+                className="inline-flex items-center gap-1 min-h-11 lg:min-h-6 rounded-md px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10.5px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition motion-safe:active:scale-[0.98]"
               >
                 Charts
                 <ChevronDownIcon
@@ -282,9 +282,9 @@ export const MetricsPanel = memo(function MetricsPanel({
                   ? "Less — show fewer custom metrics"
                   : `+${hiddenCustomCount} more custom metrics`
               }
-              className="group min-h-11 -my-2.5 lg:min-h-6 lg:my-0 inline-flex items-center rounded-full focus-visible:outline-none"
+              className="group min-h-11 -my-2.5 lg:min-h-6 lg:my-0 inline-flex items-center rounded-full motion-safe:active:scale-[0.98] focus-visible:outline-none"
             >
-              <span className="inline-flex items-center rounded-full border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/50 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] transition-colors">
+              <span className="inline-flex items-center rounded-full border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[10px] font-medium tabular-nums text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/50 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-accent)] transition-colors">
                 {showAllPills ? "Less" : `+${hiddenCustomCount} more`}
               </span>
             </button>

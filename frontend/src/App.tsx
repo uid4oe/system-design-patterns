@@ -1693,7 +1693,7 @@ export function App() {
 
         {appView === "lab" && (
           <footer className="shrink-0">
-            <div className="max-w-full w-fit mx-auto rounded-2xl glass-strong px-2.5 py-1.5">
+            <div className="max-w-full w-fit mx-auto rounded-2xl sdp-dock px-2.5 py-1.5">
               <div className="flex items-center gap-2 max-w-full">
                 <PatternSelector
                   selected={selectedPattern}

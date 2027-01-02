@@ -119,7 +119,7 @@ export const ShortcutsDialog = memo(function ShortcutsDialog({
         aria-labelledby="shortcuts-dialog-title"
         aria-describedby="shortcuts-dialog-subtitle"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto custom-scrollbar rounded-2xl sdp-popover-surface border border-[var(--color-border-strong)] p-4 sm:p-5 space-y-3"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto custom-scrollbar rounded-2xl sdp-popover-surface border border-[var(--color-border-strong)] p-4 sm:p-5 space-y-3 animate-panel-enter"
       >
         <div className="flex items-start justify-between gap-2">
           <div>

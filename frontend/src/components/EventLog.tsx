@@ -206,7 +206,7 @@ export const EventLogList = memo(function EventLogList({
   return (
     <>
       {isTruncated && (
-        <div className="text-[10px] leading-[18px] font-medium text-[var(--color-text-tertiary)] border-b border-[var(--color-border-light)]">
+        <div className="text-[10px] leading-[18px] font-medium tabular-nums text-[var(--color-text-tertiary)] border-b border-[var(--color-border-light)]">
           Showing latest {MAX_VISIBLE_EVENTS} of {totalFiltered} events
         </div>
       )}
@@ -641,7 +641,7 @@ export const EventLog = memo(function EventLog({
                 onClick={() => void handleCopyEvents()}
                 disabled={filtered.length === 0}
                 aria-label={copyAriaLabel}
-                className={`min-h-11 lg:min-h-6 inline-flex items-center rounded-md border px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium disabled:opacity-40 transition-colors ${
+                className={`min-h-11 lg:min-h-6 inline-flex items-center rounded-md border px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium disabled:opacity-40 transition motion-safe:active:scale-[0.98] ${
                   copyFeedback === "copied"
                     ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200"
                     : copyFeedback === "failed"
@@ -661,7 +661,7 @@ export const EventLog = memo(function EventLog({
                 onClick={handleExportJson}
                 disabled={filtered.length === 0}
                 aria-label="JSON — export filtered events"
-                className="min-h-11 lg:min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] disabled:opacity-40 transition-colors"
+                className="min-h-11 lg:min-h-6 inline-flex items-center rounded-md border border-[var(--color-border-control)] bg-[var(--color-surface-elevated)] px-3 lg:px-1.5 py-2 lg:py-0.5 text-[12px] lg:text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] disabled:opacity-40 transition motion-safe:active:scale-[0.98]"
               >
                 JSON
               </button>
